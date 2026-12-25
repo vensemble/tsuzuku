@@ -9,8 +9,8 @@ export const statusColor = (status: Status) => `var(--${status})`
 export function StatusBadge({ item, className }: { item: Pick<Item, "type" | "status">; className?: string }) {
   const Icon = STATUS_ICONS[item.status]
   return (
-    <span className={cn("sticker inline-flex items-center gap-1.5 bg-card px-2.5 py-0.5 text-xs", className)}>
-      <Icon className="size-3.5" style={{ color: statusColor(item.status) }} /> {t(statusLabel(item.type, item.status))}
+    <span data-status={item.status} className={cn("inline-flex items-center gap-1.5 font-semibold", className)}>
+      <Icon className="size-4.5" style={{ color: statusColor(item.status) }} /> {t(statusLabel(item.type, item.status))}
     </span>
   )
 }
@@ -28,12 +28,12 @@ export function StatusPicker({ type, value, onChange }: { type: ItemType; value:
             aria-pressed={on}
             onClick={() => onChange(status)}
             className={cn(
-              "flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-left text-sm transition-[background-color,border-color,scale] duration-200 outline-none active:scale-97 focus-visible:ring-2 focus-visible:ring-ring",
-              on ? "border-ink bg-accent font-bold text-accent-foreground" : "border-border hover:border-ink",
+              "flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-left leading-tight transition-[background-color,color,box-shadow] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              on ? "bg-foreground/12 font-semibold inset-ring-2 inset-ring-current" : "bg-input text-foreground/80 hover:bg-foreground/12 hover:text-foreground",
             )}
           >
-            <Icon className="size-4 shrink-0" style={on ? undefined : { color: statusColor(status) }} />
-            <span className="min-w-0 leading-tight">{t(statusLabel(type, status))}</span>
+            <Icon className="size-4.5 shrink-0" style={{ color: statusColor(status) }} />
+            <span className="min-w-0">{t(statusLabel(type, status))}</span>
           </button>
         )
       })}
@@ -41,11 +41,12 @@ export function StatusPicker({ type, value, onChange }: { type: ItemType; value:
   )
 }
 
+/** How much of the title is behind you. */
 export function ProgressBar({ item, className }: { item: Item; className?: string }) {
-  const part = item.total ? item.progress / item.total : item.progress ? 0.5 : 0
+  if (!item.total) return null // Without a known end there is no share to draw.
   return (
-    <span className={cn("block h-2 overflow-hidden rounded-full border border-ink bg-muted", className)}>
-      <span className={cn("block h-full origin-left transition-transform duration-500 ease-out", !item.total && "opacity-50")} style={{ background: statusColor(item.status), transform: `scaleX(${part})` }} />
+    <span className={cn("block h-1.5 overflow-hidden rounded-full bg-foreground/20", className)}>
+      <span className={"block h-full origin-left rounded-full transition-transform duration-600 ease-out"} style={{ background: statusColor(item.status), transform: `scaleX(${item.progress / item.total})` }} />
     </span>
   )
 }

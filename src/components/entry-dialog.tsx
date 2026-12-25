@@ -1,4 +1,3 @@
-import { Star } from "lucide-react"
 import { useState, type FormEvent } from "react"
 import { Cover } from "@/components/cover"
 import { StatusPicker } from "@/components/status"
@@ -15,10 +14,10 @@ import { formatLabel, MAX_COUNT, withProgress, withStatus, type Item, type Tag }
 /** One to ten. Choosing the current score again clears it. */
 export function ScorePicker({ value, onChange }: { value: number; onChange: (score: number) => void }) {
   return (
-    <div role="group" aria-label={t("myScore")} className="flex">
+    <div role="group" aria-label={t("myScore")} className="grid grid-cols-10 gap-1">
       {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-        <button key={n} type="button" aria-label={`${t("myScore")}: ${n}`} aria-pressed={value === n} onClick={() => onChange(value === n ? 0 : n)} className="flex-1 rounded py-1 transition-[scale] duration-200 outline-none hover:scale-120 focus-visible:ring-2 focus-visible:ring-ring">
-          <Star className={cn("mx-auto size-5 transition-colors sm:size-6", n <= value ? "fill-sun text-ink" : "text-muted-foreground/50")} />
+        <button key={n} type="button" aria-label={`${t("myScore")}: ${n}`} aria-pressed={value === n} onClick={() => onChange(value === n ? 0 : n)} className={cn("h-10 rounded-md text-sm font-semibold tabular-nums transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring", n <= value ? "bg-star text-black" : "bg-input text-muted-foreground hover:bg-foreground/15 hover:text-foreground")}>
+          {n}
         </button>
       ))}
     </div>
@@ -45,7 +44,7 @@ export function EntryDialog({ item, isNew, tags, onSave, onClose }: {
   const byHand = !draft.sourceId
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-2xl bg-card sm:max-w-lg" onInteractOutside={(e) => draft !== item && e.preventDefault()}>
+      <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-2xl bg-popover sm:max-w-lg" onInteractOutside={(e) => draft !== item && e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>{t(isNew ? "addTitle" : "editTitle")}</DialogTitle>
           <DialogDescription className="sr-only">{draft.title || t(draft.type)}</DialogDescription>
@@ -53,9 +52,9 @@ export function EntryDialog({ item, isNew, tags, onSave, onClose }: {
         <form onSubmit={submit} className="stagger space-y-5">
           {!byHand && (
             <div className="flex gap-4">
-              <Cover src={draft.cover} title={draft.title} className="w-24 shrink-0 self-start rounded-lg border-2 border-ink" />
+              <Cover src={draft.cover} title={draft.title} className="w-24 shrink-0 self-start rounded-xl" />
               <div className="min-w-0">
-                <p className="text-lg leading-tight font-bold">{draft.title}</p>
+                <p className="font-display text-3xl leading-[0.95] font-bold">{draft.title}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{[formatLabel(draft), draft.year || null].filter(Boolean).join(" \u00b7 ")}</p>
                 <p className="mt-2 line-clamp-4 text-sm leading-relaxed">{draft.synopsis}</p>
               </div>
@@ -79,7 +78,7 @@ export function EntryDialog({ item, isNew, tags, onSave, onClose }: {
             </div>
           </div>
           <div className="space-y-2">
-            <div className="flex justify-between text-sm font-medium">
+            <div className="flex justify-between font-semibold">
               {t("myScore")} <span className="text-muted-foreground tabular-nums">{draft.score || t("noScore")}</span>
             </div>
             <ScorePicker value={draft.score} onChange={(score) => set({ score })} />
@@ -89,7 +88,7 @@ export function EntryDialog({ item, isNew, tags, onSave, onClose }: {
             <Textarea id="f-notes" rows={2} value={draft.notes} onChange={(e) => set({ notes: e.target.value })} />
           </div>
           <div className="space-y-2">
-            <div className="text-sm font-medium">{t("tags")}</div>
+            <div className="font-semibold">{t("tags")}</div>
             <TagPicker tags={[...tags, ...newTags]} value={draft.tags} onChange={(ids) => set({ tags: ids })} onCreate={(tag) => setNewTags((list) => [...list, tag])} />
           </div>
           <DialogFooter>

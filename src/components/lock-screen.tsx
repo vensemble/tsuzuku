@@ -4,13 +4,10 @@ import {
 } from "lucide-react"
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { Busy } from "@/components/busy"
-import { DecryptText } from "@/components/decrypt-text"
-import { LangSwitch } from "@/components/lang-switch"
-import { Glyph, Logo } from "@/components/logo"
+import { EntryShell } from "@/components/entry-shell"
 import { PasswordInput, StrengthMeter } from "@/components/password-input"
 import { ErrorText, ProofForm } from "@/components/proof-form"
 import { SealingPortal, type SealingState } from "@/components/sealing"
-import { Sky } from "@/components/sky"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { useAction, type Action } from "@/hooks/use-action"
@@ -47,50 +44,40 @@ export function LockScreen({ session, state }: { session: VaultSession; state: S
   const shared = { session, action, password, setPassword: type }
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col overflow-hidden">
-      <Sky />
-      <header className="page flex items-center gap-3 px-5 py-5 sm:px-10 sm:py-7">
-        <Logo />
-        <span className="flex-1 font-display text-xl text-white">Tsuzuku</span>
-        <span className="sticker flex items-center gap-2 bg-card px-3 py-1 text-xs" title={t("checksPassed", { n: passed, total: CHECKS.length })}>
-          {passed === CHECKS.length ? <ShieldCheck className="size-4 text-good" /> : <ShieldAlert className="size-4 text-warn" />}
+    <EntryShell
+      load
+      status={
+        <span className="flex h-10 items-center gap-2 rounded-lg bg-background/80 px-3 text-sm font-semibold" title={t("checksPassed", { n: passed, total: CHECKS.length })}>
+          {passed === CHECKS.length ? <ShieldCheck className="size-5 text-good" /> : <ShieldAlert className="size-5 text-warn" />}
           <span className="hidden sm:inline">{t("checksPassed", { n: passed, total: CHECKS.length })}</span>
           <span className="sm:hidden">
             {passed}/{CHECKS.length}
           </span>
         </span>
-        <LangSwitch />
-      </header>
-
-      <div className="mx-auto grid w-full max-w-7xl flex-1 content-center items-center gap-8 px-5 pb-10 sm:px-10 lg:grid-cols-[1fr_27rem] lg:gap-14">
-        <Glyph name="tsuzuku" className="rise mx-auto w-44 text-white [filter:drop-shadow(4px_5px_0_var(--shadow))] sm:w-64 lg:w-full lg:max-w-xl lg:[filter:drop-shadow(9px_11px_0_var(--shadow))]" />
-          <section
-            key={view}
-            className="rise panel mx-auto w-full max-w-[27rem] rounded-2xl p-6 shadow-[8px_9px_0_var(--shadow)] sm:p-9"
-          >
-            {view === "start" && <Start {...shared} onCreate={() => go(true)} />}
-            {view === "create" && <Create {...shared} onBack={() => go(false)} />}
-            {view === "unlock" && <Unlock {...shared} state={state} onCreate={() => go(true)} />}
-            {view === "second" && state.asking && (
-              <>
-                <button type="button" onClick={session.cancelSecond} className="mb-4 flex items-center gap-1.5 rounded text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-                  <ArrowLeft className="size-4" /> {t("back")}
-                </button>
-                <Title>{t("secondTitle")}</Title>
-                <p className="mt-3 mb-7 leading-relaxed text-muted-foreground">{t(state.asking === "app" ? "secondApp" : "secondPasskey")}</p>
-                <ProofForm
-                  method={state.asking}
-                  action={action}
-                  submitLabel={t("confirm")}
-                  onProve={(proof) => session.prove(proof).then(resetAttempts, missed)}
-                />
-              </>
-            )}
-          </section>
-      </div>
-    </main>
+      }
+    >
+      <section key={view} className="rise">
+        {view === "start" && <Start {...shared} onCreate={() => go(true)} />}
+        {view === "create" && <Create {...shared} onBack={() => go(false)} />}
+        {view === "unlock" && <Unlock {...shared} state={state} onCreate={() => go(true)} />}
+        {view === "second" && state.asking && (
+          <>
+            <Back onClick={session.cancelSecond} />
+            <Title>{t("secondTitle")}</Title>
+            <p className="mt-4 mb-7 text-lg leading-relaxed text-muted-foreground">{t(state.asking === "app" ? "secondApp" : "secondPasskey")}</p>
+            <ProofForm method={state.asking} action={action} submitLabel={t("confirm")} onProve={(proof) => session.prove(proof).then(resetAttempts, missed)} />
+          </>
+        )}
+      </section>
+    </EntryShell>
   )
 }
+
+const Back = ({ onClick }: { onClick: () => void }) => (
+  <button type="button" onClick={onClick} className="mb-5 flex items-center gap-1.5 rounded font-semibold text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+    <ArrowLeft className="size-4" /> {t("back")}
+  </button>
+)
 
 interface ViewProps {
   session: VaultSession
@@ -100,11 +87,11 @@ interface ViewProps {
 }
 
 const Title = ({ children }: { children: ReactNode }) => (
-  <h1 className="text-[1.6rem] leading-[1.2] text-balance sm:text-[1.9rem]">{children}</h1>
+  <h1 className="text-5xl leading-[0.93] text-balance sm:text-6xl">{children}</h1>
 )
 
 const Primary = ({ className, ...props }: React.ComponentProps<typeof Button>) => (
-  <Button size="lg" className={cn("h-13 w-full rounded-xl text-[0.95rem]", className)} {...props} />
+  <Button size="lg" className={cn("w-full", className)} {...props} />
 )
 
 function OpenButton({ session, action, label, variant, className }: Pick<ViewProps, "session" | "action"> & {
@@ -119,7 +106,7 @@ function OpenButton({ session, action, label, variant, className }: Pick<ViewPro
         type="button"
         size="lg"
         variant={variant}
-        className={cn("h-13 w-full rounded-xl", className)}
+        className={cn("w-full", className)}
         disabled={action.busy}
         onClick={() => (canUseDisk ? action.run(() => session.pick()) : input.current?.click())}
       >
@@ -143,12 +130,12 @@ function OpenButton({ session, action, label, variant, className }: Pick<ViewPro
 function Start({ session, action, onCreate }: ViewProps & { onCreate: () => void }) {
   return (
     <>
-      <Title>
+      <h1 className="text-[clamp(3.75rem,7vw,6rem)] leading-[0.92] lg:w-max">
         {t("hero1")}
         <br />
-        <DecryptText text={t("hero2")} className="text-primary" delay={350} />
-      </Title>
-      <p className="mt-4 leading-relaxed text-pretty text-muted-foreground">{t("heroText")}</p>
+        <span className="text-primary">{t("hero2")}</span>
+      </h1>
+      <p className="mt-6 text-lg leading-relaxed text-pretty text-foreground/85">{t("heroText")}</p>
       <div className="stagger mt-8 space-y-3">
         <Primary onClick={onCreate}>
           <FilePlus2 /> {t("createVault")}
@@ -199,21 +186,19 @@ function Create({ session, action, password, setPassword, onBack }: ViewProps & 
   }
   return (
     <>
-      <button type="button" onClick={onBack} className="mb-4 flex items-center gap-1.5 rounded text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-        <ArrowLeft className="size-4" /> {t("back")}
-      </button>
+      <Back onClick={onBack} />
       <Title>{t("chooseMaster")}</Title>
       <form onSubmit={submit} className="stagger mt-6 flex flex-col gap-4">
         <div className="space-y-2">
           <Label htmlFor="master">{t("masterPassword")}</Label>
-          <PasswordInput id="master" autoFocus className="h-12 rounded-xl" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput id="master" autoFocus className="h-12" value={password} onChange={(e) => setPassword(e.target.value)} />
           <StrengthMeter password={password} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="repeat">{t("repeat")}</Label>
           <PasswordInput
             id="repeat"
-            className="h-12 rounded-xl"
+            className="h-12"
             value={repeat}
             onChange={(e) => {
               setRepeat(e.target.value)
@@ -221,7 +206,7 @@ function Create({ session, action, password, setPassword, onBack }: ViewProps & 
             }}
           />
         </div>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
           {rules.map(([ok, label]) => (
             <li key={label} className={cn("flex items-center gap-1.5 transition-colors", ok ? "text-good" : "text-muted-foreground")}>
               <span className={cn("grid size-4 place-items-center rounded-full border transition-colors", ok && "border-transparent bg-good/25")}>
@@ -270,11 +255,9 @@ function Unlock({ session, state, action, password, setPassword, onCreate }: Vie
   }
   return (
     <>
-      <Title>
-        <DecryptText text={t("lockedTitle")} />
-      </Title>
-      <p className="mt-3 inline-flex max-w-full items-center gap-2 sticker bg-muted px-3 py-1 font-mono text-xs text-foreground/80">
-        <LockKeyhole className="size-3.5 shrink-0 text-primary" />
+      <Title>{t("lockedTitle")}</Title>
+      <p className="mt-3 flex max-w-full items-center gap-2 text-muted-foreground">
+        <LockKeyhole className="size-4 shrink-0" />
         <span className="truncate">{state.fileName}</span>
       </p>
       <form className="stagger mt-7 flex flex-col gap-4" onSubmit={submit}>
@@ -283,7 +266,7 @@ function Unlock({ session, state, action, password, setPassword, onCreate }: Vie
           <PasswordInput
             id="unlock"
             autoFocus
-            className="h-13 rounded-xl"
+            className="h-12"
             value={password}
             aria-invalid={!!action.error}
             onChange={(e) => setPassword(e.target.value)}
@@ -298,11 +281,11 @@ function Unlock({ session, state, action, password, setPassword, onCreate }: Vie
       </form>
       {!state.dirty && (
         <div className="mt-4 grid grid-cols-2 gap-2 border-t pt-4">
-          <OpenButton session={session} action={action} label={t("otherFile")} variant="ghost" className="h-11 px-2" />
+          <OpenButton session={session} action={action} label={t("otherFile")} variant="ghost" className="h-11 px-2 text-[0.95rem]" />
           <Button
             variant="ghost"
             size="lg"
-            className="h-11 rounded-xl px-2"
+            className="h-11 px-2 text-[0.95rem]"
             disabled={action.busy}
             onClick={() => {
               void session.forget()

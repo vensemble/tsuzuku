@@ -1,9 +1,11 @@
-import { ArrowLeft, ExternalLink, Heart, Minus, Pencil, Plus, RefreshCw, RotateCcw, Star, Trash2 } from "lucide-react"
+import { ArrowLeft, ExternalLink, Heart, Minus, Pencil, Plus, RefreshCw, RotateCcw, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { Busy } from "@/components/busy"
-import { Cover } from "@/components/cover"
+import { Backdrop, Cover } from "@/components/cover"
+import { Facts } from "@/components/discover"
 import { ScorePicker } from "@/components/entry-dialog"
 import { ItemHistory } from "@/components/item-history"
+import { SectionTitle } from "@/components/page-header"
 import { ProgressBar, StatusBadge, StatusPicker } from "@/components/status"
 import { TagChip } from "@/components/tags"
 import {
@@ -11,11 +13,11 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { getLang, t } from "@/lib/i18n"
+import { getLang, t, type Key } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { formatLabel, genreLabel, sourceUrl, withStatus, type Change, type Item, type Tag } from "@/lib/vault"
 
-const date = (time: number) => new Date(time).toLocaleDateString(getLang(), { day: "numeric", month: "long", year: "numeric" })
+const date = (time: number) => new Date(time).toLocaleDateString(getLang(), { day: "numeric", month: "short", year: "numeric" })
 
 export function TitlePage({ item, tags, onBack, onEdit, onChange, onProgress, onRefresh, onDelete, onRecover, onRestoreVersion }: {
   item: Item
@@ -36,39 +38,56 @@ export function TitlePage({ item, tags, onBack, onEdit, onChange, onProgress, on
   const link = sourceUrl(item)
   const trashed = !!item.deletedAt
   const long = item.synopsis.length > 420
+  const facts = ([
+    ["format", formatLabel(item)],
+    ["year", item.year],
+    ["genreList", item.genres.map(genreLabel).join(", ")],
+    ["sortCreated", date(item.createdAt)],
+    ["sortUpdated", date(item.updatedAt)],
+  ] satisfies [Key, string | number][]).filter(([, value]) => value)
+  const isAnime = item.type === "anime"
+  const step = t(isAnime ? "nextEpisode" : "nextChapter")
   return (
-    <article className="page pb-10">
-      <div className="relative h-48 overflow-hidden border-b-2 border-ink bg-primary sm:h-64">
-        {item.banner || item.cover ? (
-          <img key={item.banner || item.cover} src={item.banner || item.cover} alt="" referrerPolicy="no-referrer" className={cn("arrive size-full object-cover", !item.banner && "scale-110 object-[50%_25%] blur-sm")} />
-        ) : (
-          <div aria-hidden="true" className="speed size-full" />
-        )}
-        <Button variant="secondary" size="sm" className="absolute top-4 left-4" onClick={onBack}>
-          <ArrowLeft /> {t("back")}
-        </Button>
-      </div>
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <div className="relative -mt-20 flex flex-col gap-5 sm:-mt-24 sm:flex-row sm:gap-7">
-          <div className="rise w-36 shrink-0 self-start overflow-hidden rounded-xl border-2 border-ink shadow-[5px_6px_0_var(--shadow)] sm:w-56">
-            <Cover src={item.cover} title={item.title} />
-          </div>
-          <div className="stagger min-w-0 flex-1 sm:pt-28">
-            <h1 className="text-2xl leading-tight break-words sm:text-3xl">{item.title}</h1>
-            {item.altTitle && <p className="mt-1.5 text-sm text-muted-foreground">{item.altTitle}</p>}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <StatusBadge item={item} />
-              <span className="text-sm">{[formatLabel(item), item.year || null].filter(Boolean).join(" \u00b7 ")}</span>
-              {item.rating > 0 && (
-                <span className="flex items-center gap-1 text-sm font-bold" title={t("community")}>
-                  <Star className="size-4 fill-sun text-ink" aria-label={t("community")} /> {(item.rating / 10).toFixed(1)}
-                </span>
-              )}
+    <article className="page pb-14">
+      <header data-theme="night" className="relative isolate bg-background pt-24 pb-10 text-foreground lg:pt-36 lg:pb-14">
+        <Backdrop banner={item.banner} cover={item.cover} />
+        <div className="wrap">
+          <button onClick={onBack} className="mb-6 flex items-center gap-1.5 rounded font-semibold text-foreground/85 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            <ArrowLeft className="size-4.5" /> {t("back")}
+          </button>
+          <div className="flex flex-col gap-7 sm:flex-row sm:items-end lg:gap-12">
+            <div className="rise w-44 shrink-0 overflow-hidden rounded-2xl shadow-2xl shadow-black/60 sm:w-56 lg:w-68">
+              <Cover src={item.cover} title={item.title} />
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {trashed ? (
-                <>
-                  <Button onClick={onRecover}>
+            <div className="stagger min-w-0 flex-1">
+              <h1 className="text-5xl leading-[0.9] text-balance break-words sm:text-6xl lg:text-7xl">{item.title}</h1>
+              {item.altTitle && <p className="mt-3 text-foreground/75">{item.altTitle}</p>}
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-lg">
+                <StatusBadge item={item} />
+                <Facts media={item} short />
+              </div>
+              {!trashed && (
+                <div className="mt-6 flex max-w-xl flex-wrap items-center gap-x-5 gap-y-4">
+                  <span className="flex gap-2">
+                    <Button size="lg" disabled={!!item.total && item.progress >= item.total} onClick={() => onProgress(1)}>
+                      <Plus /> {step}
+                    </Button>
+                    <Button variant="secondary" size="icon-lg" aria-label={t("minusOne")} title={t("minusOne")} disabled={!item.progress} onClick={() => onProgress(-1)}>
+                      <Minus />
+                    </Button>
+                  </span>
+                  <span className="flex min-w-44 flex-1 items-center gap-4">
+                    <ProgressBar item={item} className="flex-1" />
+                    <span className="font-display text-3xl leading-none font-bold tabular-nums" data-testid="progress">
+                      <span key={item.progress} className="unblur inline-block">{item.progress}</span> <span className="text-foreground/70">/ {item.total || "?"}</span>
+                    </span>
+                  </span>
+                </div>
+              )}
+              <div className="mt-6 flex flex-wrap gap-2">
+                {trashed ? (
+                  <>
+                    <Button onClick={onRecover}>
                     <RotateCcw /> {t("restore")}
                   </Button>
                   <AlertDialog>
@@ -77,7 +96,7 @@ export function TitlePage({ item, tags, onBack, onEdit, onChange, onProgress, on
                         <Trash2 /> {t("deleteForever")}
                       </Button>
                     </AlertDialogTrigger>
-                    <AlertDialogContent className="rounded-2xl bg-card">
+                    <AlertDialogContent className="rounded-2xl bg-popover">
                       <AlertDialogHeader>
                         <AlertDialogTitle>{t("deleteTitle", { title: item.title })}</AlertDialogTitle>
                         <AlertDialogDescription>{t("deleteForeverText")}</AlertDialogDescription>
@@ -90,10 +109,10 @@ export function TitlePage({ item, tags, onBack, onEdit, onChange, onProgress, on
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
-                </>
-              ) : (
-                <>
-                  <Button variant="secondary" size="icon" aria-pressed={item.favorite} aria-label={t("favorite")} title={t("favorite")} onClick={() => onChange({ ...item, favorite: !item.favorite })}>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="secondary" size="icon" aria-pressed={item.favorite} aria-label={t("favorite")} title={t("favorite")} onClick={() => onChange({ ...item, favorite: !item.favorite })}>
                     <Heart key={String(item.favorite)} className={item.favorite ? "pop fill-primary text-primary" : ""} />
                   </Button>
                   <Button variant="secondary" size="icon" aria-label={t("edit")} title={t("edit")} onClick={onEdit}>
@@ -125,81 +144,93 @@ export function TitlePage({ item, tags, onBack, onEdit, onChange, onProgress, on
                   <Button variant="secondary" size="icon" aria-label={t("moveToTrash")} title={t("moveToTrash")} onClick={onDelete}>
                     <Trash2 />
                   </Button>
-                </>
-              )}
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
+      </header>
 
-        <div className="stagger mt-8 grid items-start gap-5 lg:grid-cols-[1fr_21rem]">
-          <div className="stagger space-y-5">
-            <section className="panel rounded-2xl p-5 sm:p-6">
-              <h2 className="text-lg">{t("synopsis")}</h2>
-              <p className={cn("mt-3 leading-relaxed break-words whitespace-pre-wrap", long && !full && "line-clamp-6", !item.synopsis && "text-muted-foreground")}>{item.synopsis || t("noSynopsis")}</p>
-              {long && (
-                <Button variant="link" className="mt-2 px-0" aria-expanded={full} onClick={() => setFull(!full)}>
-                  {t(full ? "showLess" : "showMore")}
-                </Button>
-              )}
-              {item.genres.length > 0 && (
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {item.genres.map((genre) => (
-                    <li key={genre} className="rounded-full bg-muted px-3 py-1 text-sm">
-                      {genreLabel(genre)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-            {item.notes && (
-              <section className="panel rounded-2xl p-5 sm:p-6">
-                <h2 className="text-lg">{t("notes")}</h2>
-                <p className="mt-3 leading-relaxed break-words whitespace-pre-wrap">{item.notes}</p>
-              </section>
+      <div className="wrap mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_22rem]">
+        <div className="stagger min-w-0 space-y-10">
+          <section>
+            <SectionTitle>{t("synopsis")}</SectionTitle>
+            <p className={cn("max-w-[70ch] text-lg leading-relaxed break-words whitespace-pre-wrap", long && !full && "line-clamp-6", !item.synopsis && "text-muted-foreground")}>{(long && !full ? item.synopsis.replace(/\s+/g, " ") : item.synopsis) || t("noSynopsis")}</p>
+            {long && (
+              <Button variant="link" className="mt-1 px-0" aria-expanded={full} onClick={() => setFull(!full)}>
+                {t(full ? "showLess" : "showMore")}
+              </Button>
             )}
-            <ItemHistory item={item} onRestore={trashed ? undefined : onRestoreVersion} />
-          </div>
-
-          <aside className={cn("stagger space-y-5", trashed && "pointer-events-none opacity-60")} inert={trashed}>
-            <section className="panel rounded-2xl p-5">
-              <h2 className="text-lg">{t(item.type === "anime" ? "episodes" : "chapters")}</h2>
-              <p className="mt-2 font-display text-4xl tabular-nums" data-testid="progress">
-                <span key={item.progress} className="unblur inline-block">{item.progress}</span>
-                <span className="text-xl text-muted-foreground"> / {item.total || "?"}</span>
-              </p>
-              <ProgressBar item={item} className="mt-3 h-3" />
-              <div className="mt-4 flex gap-2">
-                <Button className="flex-1" disabled={!!item.total && item.progress >= item.total} onClick={() => onProgress(1)}>
-                  <Plus /> {t(item.type === "anime" ? "nextEpisode" : "nextChapter")}
-                </Button>
-                <Button variant="secondary" size="icon" aria-label={t("minusOne")} title={t("minusOne")} disabled={!item.progress} onClick={() => onProgress(-1)}>
-                  <Minus />
-                </Button>
-              </div>
+          </section>
+          {!trashed && item.total > 1 && item.total <= MAX_CELLS && <Parts item={item} onProgress={onProgress} />}
+          {item.notes && (
+            <section>
+              <SectionTitle>{t("notes")}</SectionTitle>
+              <p className="max-w-[70ch] leading-relaxed break-words whitespace-pre-wrap">{item.notes}</p>
             </section>
-            <section className="panel space-y-3 rounded-2xl p-5">
-              <h2 className="text-lg">{t("status")}</h2>
-              <StatusPicker type={item.type} value={item.status} onChange={(status) => onChange(withStatus(item, status))} />
-            </section>
-            <section className="panel rounded-2xl p-5">
-              <h2 className="flex items-baseline justify-between text-lg">
-                {t("myScore")} <span className="font-sans text-sm text-muted-foreground">{item.score || t("noScore")}</span>
-              </h2>
-              <div className="mt-2">
-                <ScorePicker value={item.score} onChange={(score) => onChange({ ...item, score })} />
-              </div>
-            </section>
-            {mine.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {mine.map((tag) => (
-                  <TagChip key={tag.id} tag={tag} />
-                ))}
-              </div>
-            )}
-            <p className="text-xs leading-relaxed text-muted-foreground">{t("dates", { created: date(item.createdAt), updated: date(item.updatedAt) })}</p>
-          </aside>
+          )}
+          <ItemHistory item={item} onRestore={trashed ? undefined : onRestoreVersion} />
         </div>
+
+        <aside className={cn("panel space-y-7 p-5 sm:p-6", trashed && "pointer-events-none opacity-60")} inert={trashed}>
+          <section>
+            <h2 className="mb-3 text-2xl leading-none">{t("status")}</h2>
+            <StatusPicker type={item.type} value={item.status} onChange={(status) => onChange(withStatus(item, status))} />
+          </section>
+          <section>
+            <h2 className="mb-3 flex items-baseline justify-between text-2xl leading-none">
+              {t("myScore")} <span className="font-sans text-base font-normal text-muted-foreground">{item.score || t("noScore")}</span>
+            </h2>
+            <ScorePicker value={item.score} onChange={(score) => onChange({ ...item, score })} />
+          </section>
+          <dl className="space-y-3 border-t pt-6">
+            {facts.map(([label, value]) => (
+              <div key={label} className="grid grid-cols-[7.5rem_1fr] gap-3 leading-snug">
+                <dt className="text-muted-foreground">{t(label)}</dt>
+                <dd className="font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {mine.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {mine.map((tag) => (
+                <TagChip key={tag.id} tag={tag} />
+              ))}
+            </div>
+          )}
+        </aside>
       </div>
     </article>
+  )
+}
+
+/** Longer runs are counted with the buttons: hundreds of cells help nobody. */
+const MAX_CELLS = 100
+
+/** Every episode or chapter as a cell. Pressing one marks everything up to it; pressing the last marked one takes it back. */
+function Parts({ item, onProgress }: { item: Item; onProgress: (by: number) => void }) {
+  const isAnime = item.type === "anime"
+  return (
+    <section>
+      <SectionTitle>{t(isAnime ? "episodes" : "chapters")}</SectionTitle>
+      <p className="-mt-2 mb-4 text-muted-foreground">{t("tapEpisode")}</p>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2">
+        {Array.from({ length: item.total }, (_, i) => i + 1).map((n) => (
+          <button
+            key={n}
+            aria-label={t(isAnime ? "episodeN" : "chapterN", { n })}
+            aria-pressed={n <= item.progress}
+            onClick={() => onProgress((n === item.progress ? n - 1 : n) - item.progress)}
+            className={cn(
+              "h-11 rounded-lg font-semibold tabular-nums transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              n <= item.progress ? "bg-primary text-primary-foreground hover:bg-primary/85" : "bg-card text-muted-foreground hover:bg-foreground/15 hover:text-foreground",
+            )}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+    </section>
   )
 }

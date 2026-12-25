@@ -77,6 +77,9 @@ export function toMedia(raw: Raw): Media {
   }
 }
 
+/** AniList keeps every cover in several sizes. The smaller one is enough for tiles and rows. */
+export const thumbnail = (cover: string) => cover.replace("/cover/large/", "/cover/medium/")
+
 const kind = (type: ItemType) => type.toUpperCase()
 const list = (page: Raw | undefined): Media[] => (Array.isArray(page?.media) ? page.media : []).map(toMedia).filter((m: Media) => m.sourceId && m.title)
 

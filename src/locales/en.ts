@@ -2,7 +2,6 @@
 export default {
   language: "Language",
   lock: "Lock",
-  lockVault: "Lock the library",
   cancel: "Cancel",
   save: "Save",
   back: "Back",
@@ -111,7 +110,6 @@ export default {
   privacyTitle: "Your list stays here",
   title: "Title",
   deleteTitle: "Delete “{title}”?",
-  dates: "Created {created}, updated {updated}",
   tags: "Tags",
   newTag: "New tag",
   editTag: "Edit tag",
@@ -362,4 +360,12 @@ export default {
   loadList: "Load the list",
   theme: "Night theme",
   anilistNote: "Data and covers: AniList. Tsuzuku is not affiliated with it.",
+  episodeN: "Episode {n}",
+  chapterN: "Chapter {n}",
+  tapEpisode: "Tap the last one you finished.",
+  format: "Format",
+  year: "Year",
+  genreList: "Genres",
+  shelves: "Your shelves",
+  showAll: "Show all",
 }

@@ -1,25 +1,25 @@
 <div align="center">
 
-<a href="https://vensemble.github.io/tsuzuku/"><img src="docs/banner.svg" width="100%" alt="Tsuzuku: every story to be continued. Your anime and manga list, in one encrypted file."></a>
+<a href="https://vensemble.github.io/tsuzuku/"><img src="docs/banner.png" width="100%" alt="Tsuzuku: every story to be continued. Your anime and manga list, in one encrypted file."></a>
 
 <br><br>
 
-**An anime and manga tracker that looks like a manga page and keeps your list in one encrypted file on your own computer.**<br>
+**An anime and manga tracker where the artwork fills the screen and your list stays in one encrypted file on your own computer.**<br>
 Covers, descriptions and ratings come from AniList. Your list never goes there.
 
 <br>
 
-[![Open Tsuzuku](https://img.shields.io/badge/Open_Tsuzuku-e3195a?style=for-the-badge)](https://vensemble.github.io/tsuzuku/)
-[![Privacy and security](https://img.shields.io/badge/Privacy_and_security-191233?style=for-the-badge)](#privacy-and-security)
-[![Run it locally](https://img.shields.io/badge/Run_it_locally-191233?style=for-the-badge)](#installation)
+[![Open Tsuzuku](https://img.shields.io/badge/Open_Tsuzuku-ff6b61?style=for-the-badge)](https://vensemble.github.io/tsuzuku/)
+[![Privacy and security](https://img.shields.io/badge/Privacy_and_security-1a191b?style=for-the-badge)](#privacy-and-security)
+[![Run it locally](https://img.shields.io/badge/Run_it_locally-1a191b?style=for-the-badge)](#installation)
 
-![React 19](https://img.shields.io/badge/React-19-e3195a?labelColor=191233&logo=react&logoColor=ffd02e)
-![TypeScript 7](https://img.shields.io/badge/TypeScript-7-e3195a?labelColor=191233&logo=typescript&logoColor=ffd02e)
-![Vite 8](https://img.shields.io/badge/Vite-8-e3195a?labelColor=191233&logo=vite&logoColor=ffd02e)
-![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-e3195a?labelColor=191233&logo=tailwindcss&logoColor=ffd02e)
-![Data: AniList](https://img.shields.io/badge/data-AniList-1f7ae0?labelColor=191233)
-![AES-256-GCM](https://img.shields.io/badge/encryption-AES--256--GCM-1f7ae0?labelColor=191233)
-[![License: MIT](https://img.shields.io/badge/license-MIT-0f9d6b?labelColor=191233)](LICENSE)
+![React 19](https://img.shields.io/badge/React-19-ff6b61?labelColor=1a191b&logo=react&logoColor=ff6b61)
+![TypeScript 7](https://img.shields.io/badge/TypeScript-7-ff6b61?labelColor=1a191b&logo=typescript&logoColor=ff6b61)
+![Vite 8](https://img.shields.io/badge/Vite-8-ff6b61?labelColor=1a191b&logo=vite&logoColor=ff6b61)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-ff6b61?labelColor=1a191b&logo=tailwindcss&logoColor=ff6b61)
+![Data: AniList](https://img.shields.io/badge/data-AniList-3b8df0?labelColor=1a191b)
+![AES-256-GCM](https://img.shields.io/badge/encryption-AES--256--GCM-3b8df0?labelColor=1a191b)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1fa673?labelColor=1a191b)](LICENSE)
 
 [About](#about) · [Features](#features) · [Screenshots](#screenshots) · [Security](#privacy-and-security) · [Installation](#installation) · [Usage](#usage) · [FAQ](#faq)
 
@@ -27,7 +27,7 @@ Covers, descriptions and ratings come from AniList. Your list never goes there.
 
 <br>
 
-<img src="docs/screenshots/home.png" alt="Tsuzuku overview: continue the last title, titles in progress, anime and manga counts">
+<img src="docs/screenshots/home.png" alt="Tsuzuku overview: the last title on its own artwork, with the next episode one tap away">
 
 <details>
 <summary><b>Table of contents</b></summary>
@@ -60,7 +60,7 @@ It works like a list on a website, without the account. Everything you add is en
 
 - **Your list is yours.** No sign-up, no profile, no server that knows what you watch.
 - **Filled in for you.** Pick a title and its cover, banner, description, genres, rating and length arrive from [AniList](https://anilist.co).
-- **Made for the subject.** Ink outlines, screentone, a summer sky with drifting petals, and a night theme.
+- **The art comes first.** Banners and covers run edge to edge on calm graphite, with a single coral for the things you can press.
 
 **What you give up:** there is no sync between devices, no social features and no episode notifications. Descriptions come in English only.
 
@@ -69,7 +69,7 @@ It works like a list on a website, without the account. Everything you add is en
 ### Two shelves, four statuses
 
 - **Anime and manga**, each with *watching* or *reading*, *planned*, *completed* and *dropped*
-- **One-tap progress**: add an episode or chapter from the cover, and the last one completes the title
+- **One-tap progress**: add an episode from the cover, or tap any number in the episode grid. The last one completes the title
 - **Your own score** from 1 to 10 next to the AniList rating, plus notes
 - **Colored tags and favorites**, with search, status filters and sorting
 
@@ -96,14 +96,14 @@ It works like a list on a website, without the account. Everything you add is en
 ### Comfortable to use
 
 - **English and Ukrainian** interface
-- **Day and night themes**, with layouts for phone, tablet and desktop
+- **Dark and light themes**, with layouts for phone, tablet and desktop
 - **Gentle motion** that follows your system's reduced motion setting and has its own switch
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/welcome.png" alt="Welcome screen under a summer sky"></td>
+    <td width="50%"><img src="docs/screenshots/welcome.png" alt="Welcome screen with a wall of covers"></td>
     <td width="50%"><img src="docs/screenshots/ready.png" alt="Library created, with what stays private"></td>
   </tr>
   <tr>
@@ -119,8 +119,8 @@ It works like a list on a website, without the account. Everything you add is en
     <td width="50%"><img src="docs/screenshots/settings.png" alt="Settings"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/home-night.png" alt="Overview in the night theme"></td>
-    <td width="50%"><img src="docs/screenshots/title-night.png" alt="Title page in the night theme"></td>
+    <td width="50%"><img src="docs/screenshots/home-day.png" alt="Overview in the light theme"></td>
+    <td width="50%"><img src="docs/screenshots/title-day.png" alt="Title page in the light theme"></td>
   </tr>
 </table>
 
@@ -169,7 +169,7 @@ flowchart LR
 | [File System Access API](https://developer.mozilla.org/docs/Web/API/File_System_API) | Saving straight to your file and backup folder |
 | [WebAuthn](https://developer.mozilla.org/docs/Web/API/Web_Authentication_API) with the PRF extension | Passkeys that take part in the encryption |
 | [uqr](https://github.com/unjs/uqr), [Lucide](https://lucide.dev), [Sonner](https://sonner.emilkowal.ski) | QR codes, icons, notifications |
-| [Dela Gothic One](https://fontsource.org/fonts/dela-gothic-one), [M PLUS Rounded 1c](https://fontsource.org/fonts/m-plus-rounded-1c) | Typefaces |
+| [Fira Sans Extra Condensed](https://fontsource.org/fonts/fira-sans-extra-condensed), [Onest](https://fontsource.org/fonts/onest) | Typefaces |
 | [Vitest](https://vitest.dev) | Unit tests |
 
 ## Privacy and security
@@ -179,7 +179,7 @@ flowchart LR
 
 ### What AniList can see
 
-Tsuzuku has no server, but details and pictures have to come from somewhere. After you open a library, your browser contacts AniList directly.
+Tsuzuku has no server, but details and pictures have to come from somewhere. Once the entry checks have passed, your browser contacts AniList directly. The welcome and unlock screens load popular covers, the same for everyone. They say nothing about your list, which is still locked.
 
 | AniList gets | AniList never gets |
 | --- | --- |
@@ -291,7 +291,7 @@ There are **no environment variables, API keys or secrets** to set up. AniList's
 | Lock when leaving the tab | On or off | Off | Library file |
 | Two-step sign-in | Off, authenticator app or passkey | Off | Library file |
 | Language | English or Ukrainian | From the browser | Browser |
-| Night theme, animations | On or off | Day, on | Browser |
+| Night theme, animations | On or off | On | Browser |
 
 For developers:
 
@@ -300,7 +300,7 @@ For developers:
 | [`vite.config.ts`](vite.config.ts) | Build, Content Security Policy and preloading |
 | [`src/lib/anilist.ts`](src/lib/anilist.ts) | Every request to AniList |
 | [`src/lib/kdf-cost.ts`](src/lib/kdf-cost.ts) | Argon2id cost for new libraries |
-| [`src/index.css`](src/index.css) | Both themes, outlines, screentone and motion |
+| [`src/index.css`](src/index.css) | Both themes, typefaces and motion |
 
 ## Usage
 
@@ -308,7 +308,7 @@ For developers:
 
 **Add a title.** Press **Add anime** or **Add manga**, type a few letters and pick a result. Choose its status and press **Add**. If AniList doesn't have it, use **Add by hand**.
 
-**Keep count.** Press **+** on a cover or **Next episode** on the title's page. The last episode moves the title to *Completed*.
+**Keep count.** Press **+** on a cover, **Next episode** on the title's page, or the number of the last episode you finished. The grid is shown for titles of up to 100 parts. The last episode moves the title to *Completed*.
 
 **Find things.** Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) to search titles, genres, notes and tags.
 
@@ -375,7 +375,7 @@ tsuzuku/
 │   │   ├── session.ts    Unlocking, saving, conflicts, two-step sign-in
 │   │   ├── transfer.ts   JSON export, import and merging
 │   │   ├── backup.ts     Dated copies and their cleanup
-│   │   ├── glyphs.ts     Japanese lettering as outlines
+│   │   ├── glyphs.ts     Letter of the logo as an outline
 │   │   └── core.test.ts  Unit tests
 │   ├── locales/          English and Ukrainian texts
 │   └── App.tsx           Chooses between checks, lock screen and library
@@ -397,8 +397,8 @@ Only the covers on screen are drawn. A library with 3,000 titles measured:
 
 | Action | Time |
 | --- | --- |
-| Open the full shelf | 24 ms |
-| Search | 20 ms |
+| Open the full shelf | 21 ms |
+| Search | 33 ms |
 | Unlock | 1.3 s |
 
 <sub>One run of a local production build in headless Chromium on a Windows 11 PC. Your numbers will differ. Unlocking is slow on purpose.</sub>
@@ -478,7 +478,7 @@ Your list still opens and counts. Covers may be missing, and new titles can be a
 - [x] Details, covers and ratings from AniList, and profile import
 - [x] Encrypted file, two-step sign-in, backups, history and trash
 - [x] Encrypted and readable export, import with an integrity check
-- [x] Statistics, day and night themes, English and Ukrainian
+- [x] Statistics, dark and light themes, English and Ukrainian
 
 **Ideas, not promises**
 

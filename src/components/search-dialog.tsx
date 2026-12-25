@@ -13,15 +13,15 @@ import { formatLabel, genreLabel, TYPES, type ItemType } from "@/lib/vault"
 
 export function TypeSwitch({ value, onChange, className }: { value: ItemType; onChange: (type: ItemType) => void; className?: string }) {
   return (
-    <div role="group" className={cn("relative grid grid-cols-2 rounded-lg border-2 border-ink bg-card p-1", className)}>
-      <span aria-hidden="true" className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-md bg-accent transition-transform duration-300 ease-out" style={{ transform: `translateX(${TYPES.indexOf(value) * 100}%)` }} />
+    <div role="group" className={cn("relative grid grid-cols-2 rounded-lg bg-secondary p-1", className)}>
+      <span aria-hidden="true" className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-md bg-foreground transition-transform duration-300 ease-out" style={{ transform: `translateX(${TYPES.indexOf(value) * 100}%)` }} />
       {TYPES.map((type) => (
         <button
           key={type}
           type="button"
           aria-pressed={value === type}
           onClick={() => onChange(type)}
-          className={cn("relative rounded-md px-5 py-1.5 text-sm font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring", value === type ? "text-accent-foreground" : "text-muted-foreground hover:text-foreground")}
+          className={cn("relative rounded-md px-5 py-1.5 font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring", value === type ? "text-background" : "text-foreground/75 hover:text-foreground")}
         >
           {t(type)}
         </button>
@@ -61,7 +61,7 @@ export function SearchDialog({ type: initial, known, onPick, onManual, onClose }
   const list = key ? (found?.list ?? []) : []
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="top-[4dvh] flex max-h-[92dvh] translate-y-0 flex-col rounded-2xl bg-card sm:max-w-xl">
+      <DialogContent className="top-[4dvh] flex max-h-[92dvh] translate-y-0 flex-col rounded-2xl bg-popover sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("addTitle")}</DialogTitle>
           <DialogDescription>{t("findStart")}</DialogDescription>
@@ -76,9 +76,9 @@ export function SearchDialog({ type: initial, known, onPick, onManual, onClose }
           {list.map((media) => (
             <li key={media.sourceId}>
               <button onClick={() => onPick(media)} className="flex w-full gap-4 rounded-lg p-2 text-left transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
-                <Cover src={media.cover} title={media.title} className="w-14 shrink-0 rounded-md border-2 border-ink text-[0]" />
+                <Cover small src={media.cover} title="" className="w-14 shrink-0 rounded-lg" />
                 <span className="min-w-0 flex-1 self-center">
-                  <span className="line-clamp-2 leading-snug font-bold">{media.title}</span>
+                  <span className="line-clamp-2 text-lg leading-snug font-bold">{media.title}</span>
                   <span className="mt-0.5 block truncate text-sm opacity-75">{[formatLabel(media), media.year || null, ...media.genres.slice(0, 2).map(genreLabel)].filter(Boolean).join(" \u00b7 ")}</span>
                   {known.has(`${media.type}${media.sourceId}`) && (
                     <span className="mt-1 flex items-center gap-1 text-xs font-bold text-good">
@@ -88,7 +88,7 @@ export function SearchDialog({ type: initial, known, onPick, onManual, onClose }
                 </span>
                 {media.rating > 0 && (
                   <span className="flex items-center gap-1 self-center text-sm font-bold tabular-nums">
-                    <Star className="size-3.5 fill-sun text-ink" /> {(media.rating / 10).toFixed(1)}
+                    <Star className="size-3.5 fill-star text-star" /> {(media.rating / 10).toFixed(1)}
                   </span>
                 )}
               </button>

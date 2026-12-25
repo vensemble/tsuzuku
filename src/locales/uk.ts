@@ -3,7 +3,6 @@ import type { Dictionary } from "@/lib/i18n"
 export default {
   language: "Мова",
   lock: "Закрити",
-  lockVault: "Закрити бібліотеку",
   cancel: "Скасувати",
   save: "Зберегти",
   back: "Назад",
@@ -112,7 +111,6 @@ export default {
   privacyTitle: "Ваш список лишається тут",
   title: "Назва",
   deleteTitle: "Видалити «{title}»?",
-  dates: "Створено {created}, змінено {updated}",
   tags: "Теги",
   newTag: "Новий тег",
   editTag: "Змінити тег",
@@ -363,4 +361,12 @@ export default {
   loadList: "Завантажити список",
   theme: "Нічна тема",
   anilistNote: "Дані та обкладинки: AniList. Tsuzuku з ним не пов'язаний.",
+  episodeN: "Серія {n}",
+  chapterN: "Розділ {n}",
+  tapEpisode: "Натисніть останню, яку завершили.",
+  format: "Формат",
+  year: "Рік",
+  genreList: "Жанри",
+  shelves: "Ваші полиці",
+  showAll: "Показати все",
 } satisfies Dictionary

@@ -6,10 +6,10 @@ const SHORT: Record<Lang, string> = { en: "EN", uk: "UA" }
 
 export function LangSwitch({ className }: { className?: string }) {
   return (
-    <div role="group" aria-label={t("language")} className={cn("relative flex rounded-full border-2 border-ink bg-card p-0.5 text-xs font-bold", className)}>
+    <div role="group" aria-label={t("language")} className={cn("relative flex rounded-lg bg-secondary p-1 text-sm font-semibold", className)}>
       <span
         aria-hidden="true"
-        className="absolute inset-y-0.5 left-0.5 w-9 rounded-full bg-foreground transition-transform duration-300 ease-out"
+        className="absolute inset-y-1 left-1 w-10 rounded-md bg-foreground transition-transform duration-300 ease-out"
         style={{ transform: `translateX(${Object.keys(LANGUAGES).indexOf(getLang()) * 100}%)` }}
       />
       {(Object.keys(LANGUAGES) as Lang[]).map((id) => (
@@ -25,8 +25,8 @@ export function LangSwitch({ className }: { className?: string }) {
             setLang(id)
           }}
           className={cn(
-            "relative w-9 rounded-full py-1 text-center transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            getLang() === id ? "text-background" : "text-foreground/70 hover:text-foreground",
+            "relative w-10 rounded-md py-1 text-center transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            getLang() === id ? "text-background" : "text-foreground/75 hover:text-foreground",
           )}
         >
           {SHORT[id]}

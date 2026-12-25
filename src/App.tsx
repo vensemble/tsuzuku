@@ -4,7 +4,7 @@ import { ErrorBoundary } from "@/components/error-boundary"
 import { LockScreen } from "@/components/lock-screen"
 import { SecurityCheck } from "@/components/security-check"
 import { useLang } from "@/lib/i18n"
-import { useDay } from "@/lib/motion"
+import { useNight } from "@/lib/motion"
 import { VaultSession } from "@/lib/session"
 
 // Most of the app is only needed after unlocking. It loads while the entry checks run.
@@ -12,7 +12,7 @@ const loadLibrary = () => import("@/components/library-screen")
 const LibraryScreen = lazy(loadLibrary)
 
 export default function App() {
-  const day = useDay()
+  const night = useNight()
   useLang() // Re-render everything when the language changes.
   const [session] = useState(() => new VaultSession())
   const [checked, setChecked] = useState(false)
@@ -37,7 +37,7 @@ export default function App() {
           {!checked || state.status === "loading" ? (
             <SecurityCheck onDone={finishCheck} />
           ) : state.status === "unlocked" && state.data ? (
-            <Suspense fallback={<div className="paper h-dvh" />}>
+            <Suspense fallback={<div className="h-dvh" />}>
               <LibraryScreen session={session} state={state} data={state.data} />
             </Suspense>
           ) : (
@@ -45,11 +45,11 @@ export default function App() {
           )}
       </ErrorBoundary>
         <Toaster
-          theme={day ? "light" : "dark"}
+          theme={night ? "dark" : "light"}
           position="bottom-right"
           mobileOffset={{ bottom: 84 }}
           toastOptions={{
-            style: { fontFamily: "inherit", background: "var(--popover)", border: "2px solid var(--ink)", boxShadow: "4px 5px 0 var(--shadow)", color: "var(--foreground)", borderRadius: "1rem" },
+            style: { fontFamily: "inherit", background: "var(--popover)", border: "1px solid var(--line)", boxShadow: "0 18px 44px -12px #0009", color: "var(--foreground)", borderRadius: "0.8rem" },
           }}
         />
     </>

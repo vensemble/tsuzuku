@@ -27,10 +27,10 @@ export function TwoStep({ session, state }: { session: VaultSession; state: Sess
   const [dialog, setDialog] = useState<SecondStep | "off" | null>(null)
   const active = METHODS.find((m) => m.id === state.method)
   return (
-    <section className="panel rounded-2xl p-5 sm:p-7">
+    <section className="panel p-5 sm:p-8">
       <div className="flex items-start gap-4">
         <div className="flex-1">
-          <h2 className="text-lg font-semibold">{t("twoStep")}</h2>
+          <h2 className="text-3xl leading-none">{t("twoStep")}</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t("twoStepText")}</p>
         </div>
         {active && (
@@ -41,22 +41,22 @@ export function TwoStep({ session, state }: { session: VaultSession; state: Sess
       </div>
       <div className={cn("mt-5 grid gap-3", !active && "md:grid-cols-2")}>
         {(active ? [active] : METHODS).map(({ id, icon: Icon, title, text, limit }) => (
-          <div key={id} className={cn("relative flex flex-col rounded-2xl border p-5", id === "passkey" ? "border-primary/30 bg-primary/5" : "bg-background/40")}>
+          <div key={id} className={cn("relative flex flex-col rounded-xl bg-input p-5")}>
             <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-xl bg-foreground/10 text-primary">
-                <Icon className="size-5" />
+              <span className="text-primary">
+                <Icon className="size-7" />
               </span>
               {id === "passkey" && <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-medium text-primary-foreground">{t("strongest")}</span>}
             </div>
-            <h3 className="mt-4 font-medium">{t(title)}</h3>
+            <h3 className="mt-4 text-lg font-semibold">{t(title)}</h3>
             <p className="mt-1 text-sm leading-relaxed text-foreground/80">{t(text)}</p>
             <p className="mt-2 mb-5 flex-1 text-sm leading-relaxed text-muted-foreground">{t(limit)}</p>
             {active ? (
-              <Button variant="secondary" className="self-start rounded-xl" onClick={() => setDialog("off")}>
+              <Button variant="secondary" className="self-start" onClick={() => setDialog("off")}>
                 {t("turnOff")}
               </Button>
             ) : (
-              <Button variant={id === "passkey" ? "default" : "secondary"} className="self-start rounded-xl" disabled={id === "passkey" && !canUsePasskey} aria-label={`${t("setUp")}: ${t(title)}`} onClick={() => setDialog(id)}>
+              <Button variant={id === "passkey" ? "default" : "secondary"} className="self-start" disabled={id === "passkey" && !canUsePasskey} aria-label={`${t("setUp")}: ${t(title)}`} onClick={() => setDialog(id)}>
                 {t("setUp")}
               </Button>
             )}
@@ -72,9 +72,9 @@ export function TwoStep({ session, state }: { session: VaultSession; state: Sess
 function Shell({ title, text, onClose, children }: { title: string; text: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-2xl bg-card sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-2xl bg-popover sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
-          <DialogTitle className="font-semibold">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="leading-relaxed">{text}</DialogDescription>
         </DialogHeader>
         {children}
@@ -171,7 +171,7 @@ function SetUp({ session, method, fileName, onClose }: { session: VaultSession; 
   if (method === "passkey")
     return (
       <Shell title={t("passkeyTitle")} text={t("createPasskeyText")} onClose={onClose}>
-        <div className="tone grid border-2 border-ink h-40 place-items-center rounded-2xl">
+        <div className="grid h-40 bg-input place-items-center rounded-2xl">
           <Fingerprint className="pop size-20" strokeWidth={1.2} />
         </div>
         <ErrorText>{action.error}</ErrorText>

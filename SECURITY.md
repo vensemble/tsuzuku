@@ -19,7 +19,7 @@ Open an issue that says which part is affected, without the steps to exploit it,
 
 ## What AniList learns
 
-Your IP address, title searches, refreshed title ids, an imported profile name, and which covers load. The covers can reveal which titles are on your list, but not their status, progress, score, notes or tags.
+Your IP address (from the welcome screen on, where popular covers are shown), title searches, refreshed title ids, an imported profile name, and which covers load. The covers can reveal which titles are on your list, but not their status, progress, score, notes or tags.
 
 ## What it can't defend against
 

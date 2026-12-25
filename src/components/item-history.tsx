@@ -8,9 +8,9 @@ export function ItemHistory({ item, onRestore }: { item: Item; onRestore?: (was:
   if (!item.history.length) return null
   const LABELS: Record<(typeof TRACKED)[number], Key> = { title: "title", status: "status", progress: item.type === "anime" ? "episodes" : "chapters", score: "myScore", notes: "notes" }
   return (
-    <details className="group panel rounded-2xl">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-5 py-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="flex-1 font-display text-lg">{t("history")}</span>
+    <details className="group panel">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-5 py-5 sm:px-6 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="flex-1 font-display text-2xl leading-none font-bold">{t("history")}</span>
         <span className="text-sm text-muted-foreground tabular-nums">{item.history.length}</span>
         <ChevronDown className="size-4 text-muted-foreground transition-transform duration-300 group-open:-scale-y-100" />
       </summary>

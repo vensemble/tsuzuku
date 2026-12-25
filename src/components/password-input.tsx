@@ -36,7 +36,7 @@ export function StrengthMeter({ password }: { password: string }) {
     <div className="flex items-center gap-3">
       <div className="flex flex-1 gap-1" aria-hidden="true">
         {COLORS.map((_, i) => (
-          <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
+          <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-foreground/15">
             <span
               className={cn("block size-full origin-left rounded-full transition-[transform,background-color] duration-300 ease-out", COLORS[score], !(password && i <= score) && "scale-x-0")}
               style={{ transitionDelay: `${i * 40}ms` }}

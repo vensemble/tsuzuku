@@ -78,7 +78,7 @@ export function ImportDialog({ session, data, source, onClose }: { session: Vaul
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-2xl bg-card sm:max-w-lg" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-2xl bg-popover sm:max-w-lg" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>{t("importTitle")}</DialogTitle>
           <DialogDescription className="font-mono text-xs break-all">{source.name}</DialogDescription>

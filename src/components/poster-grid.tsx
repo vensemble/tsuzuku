@@ -1,7 +1,7 @@
 import { Heart, Plus, Star } from "lucide-react"
 import { memo, useEffect, useState } from "react"
 import { Cover } from "@/components/cover"
-import { ProgressBar, STATUS_ICONS, statusColor } from "@/components/status"
+import { STATUS_ICONS, statusColor } from "@/components/status"
 import { Button } from "@/components/ui/button"
 import { useWindow } from "@/hooks/use-window"
 import { t } from "@/lib/i18n"
@@ -11,38 +11,40 @@ import { progressText, statusLabel, type Item } from "@/lib/vault"
 export const Poster = memo(function Poster({ item, onOpen, onPlus }: { item: Item; onOpen: (id: string) => void; onPlus?: (item: Item) => void }) {
   const Icon = STATUS_ICONS[item.status]
   const status = t(statusLabel(item.type, item.status))
+  const part = item.total ? item.progress / item.total : 0
   return (
     <article className="group relative">
-      <button onClick={() => onOpen(item.id)} className="block w-full rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
-        <span className="lift relative block overflow-hidden rounded-lg border-2 border-ink shadow-[3px_4px_0_var(--shadow)]">
-          <Cover src={item.cover} title={item.title} />
-          <span className="absolute top-2 left-2 grid size-7 place-items-center rounded-full border-2 border-ink bg-card" title={status}>
-            <Icon className="size-4" style={{ color: statusColor(item.status) }} aria-label={status} />
-          </span>
+      <button onClick={() => onOpen(item.id)} className="block w-full rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background">
+        <span className="relative block overflow-hidden rounded-xl">
+          <Cover src={item.cover} title={item.title} imgClass="group-hover:scale-105" />
           {item.score > 0 && (
-            <span className="absolute right-0 bottom-0 flex items-center gap-1 rounded-tl-lg border-t-2 border-l-2 border-ink bg-sun px-2 py-0.5 text-sm font-bold text-[#191233]" aria-label={`${t("myScore")}: ${item.score}`}>
-              <Star className="size-3 fill-current" /> {item.score}
+            <span className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 font-semibold text-white" aria-label={`${t("myScore")}: ${item.score}`}>
+              <Star className="size-3.5 fill-[#ffc24d] text-[#ffc24d]" /> {item.score}
             </span>
           )}
-          {item.favorite && <Heart className="pop absolute bottom-2 left-2 size-5 fill-primary text-ink" strokeWidth={2.5} aria-label={t("favorite")} />}
+          <span aria-hidden="true" className={cn("absolute inset-x-0 bottom-0 h-1.5 bg-black/60", !item.total && "hidden")}>
+            <span className="block h-full origin-left transition-transform duration-600 ease-out" style={{ background: statusColor(item.status), transform: `scaleX(${part})` }} />
+          </span>
         </span>
-        <span className="mt-2.5 line-clamp-2 h-10 text-sm leading-5 font-bold break-words">{item.title}</span>
-        <span className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
-          <ProgressBar item={item} className="flex-1" /> {progressText(item)}
+        <span className="mt-3 line-clamp-2 h-11 leading-[1.375rem] font-bold break-words transition-colors group-hover:text-primary">{item.title}</span>
+        <span className="mt-1 flex h-5 items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+          <Icon className="size-4 shrink-0" style={{ color: statusColor(item.status) }} aria-label={status} />
+          <span className="flex-1">{progressText(item)}</span>
+          {item.favorite && <Heart className="pop size-4 fill-primary text-primary" aria-label={t("favorite")} />}
         </span>
       </button>
       {onPlus && item.status === "watching" && (
-        <Button size="icon-sm" className="absolute top-2 right-2 rounded-full" aria-label={t("plusOne", { title: item.title })} title={t(item.type === "anime" ? "nextEpisode" : "nextChapter")} onClick={() => onPlus(item)}>
-          <Plus />
+        <Button size="icon" className="absolute top-2 right-2 size-9 shadow-lg shadow-black/40" aria-label={t("plusOne", { title: item.title })} title={t(item.type === "anime" ? "nextEpisode" : "nextChapter")} onClick={() => onPlus(item)}>
+          <Plus className="size-5" />
         </Button>
       )}
     </article>
   )
 })
 
-const GAP = 20
+const GAP = 22
 /** Text under a cover plus the space to the next row. */
-const TEXT = 74 + GAP
+const TEXT = 82 + GAP
 
 /** Only the rows on screen are in the page, so thousands of covers cost as little as a dozen. */
 export function PosterGrid({ items, fresh, onOpen, onPlus, children }: {
@@ -62,9 +64,9 @@ export function PosterGrid({ items, fresh, onOpen, onPlus, children }: {
     observer.observe(box)
     return () => observer.disconnect()
   }, [box])
-  const columns = Math.max(2, Math.floor((width + GAP) / (164 + GAP)))
+  const columns = Math.max(2, Math.floor((width + GAP) / (178 + GAP)))
   const row = Math.round(((width - GAP * (columns - 1)) / columns) * 1.5 + TEXT)
-  const rows = useWindow(box, Math.ceil(items.length / columns), width ? row : 340)
+  const rows = useWindow(box, Math.ceil(items.length / columns), width ? row : 360)
   useEffect(() => {
     if (!box) return
     box.scrollTop = 0
@@ -76,7 +78,7 @@ export function PosterGrid({ items, fresh, onOpen, onPlus, children }: {
     }
   }, [box, fresh])
   return (
-    <div ref={setBox} className={cn("group/grid flex-1 overflow-y-auto px-4 pt-2 pb-6 sm:px-6")}>
+    <div ref={setBox} className="wrap flex-1 overflow-y-auto pt-1 pb-8">
       {items.length > 0 && width > 0 && (
         <ul
           className="cascade grid"

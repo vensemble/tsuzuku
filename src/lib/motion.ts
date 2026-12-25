@@ -6,6 +6,7 @@ export const setMotion = motion.set
 export const useMotion = motion.use
 export const canAnimate = () => motion.get() && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches
 
-const day = storedSwitch("tsuzuku-theme", "theme", ["day", "night"])
-export const setDay = day.set
-export const useDay = day.use
+/** Night is the default: artwork looks best on a dark page. */
+const night = storedSwitch("tsuzuku-theme", "theme", ["night", "day"])
+export const setNight = night.set
+export const useNight = night.use

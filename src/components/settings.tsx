@@ -19,17 +19,17 @@ import { fetchUserList } from "@/lib/anilist"
 import { KEEP, type Backup } from "@/lib/backup"
 import { canUseDisk, fileBytes, isAbort, readBytes } from "@/lib/file"
 import { getLang, t } from "@/lib/i18n"
-import { setDay, setMotion, useDay, useMotion } from "@/lib/motion"
+import { setMotion, setNight, useMotion, useNight } from "@/lib/motion"
 import type { SessionState, VaultSession } from "@/lib/session"
 import { emptyVault, type Settings as Prefs, type VaultData } from "@/lib/vault"
 
 const when = (time: number) => new Date(time).toLocaleString(getLang(), { dateStyle: "medium", timeStyle: "short" })
 
 const Panel = ({ title, text, className = "", children }: { title: string; text?: string; className?: string; children: ReactNode }) => (
-  <section className={`panel flex flex-col gap-4 rounded-2xl p-5 sm:p-6 ${className}`}>
+  <section className={`panel flex flex-col gap-5 p-5 sm:p-8 ${className}`}>
     <div>
-      <h2 className="text-lg">{title}</h2>
-      {text && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>}
+      <h2 className="text-3xl leading-none">{title}</h2>
+      {text && <p className="mt-2.5 leading-relaxed text-muted-foreground">{text}</p>}
     </div>
     {children}
   </section>
@@ -40,7 +40,7 @@ export function Settings({ session, state, data }: { session: VaultSession; stat
   const [exporting, setExporting] = useState(false)
   const [source, setSource] = useState<ImportSource | null>(null)
   const motion = useMotion()
-  const day = useDay()
+  const night = useNight()
   const user = useAction()
   const [name, setName] = useState("")
   const prefs = data.settings
@@ -56,7 +56,7 @@ export function Settings({ session, state, data }: { session: VaultSession; stat
   }
   const line = (id: string, label: string, checked: boolean, onChange: (on: boolean) => void) => (
     <div className="flex items-center justify-between gap-4">
-      <Label htmlFor={id} className="leading-snug font-normal">
+      <Label htmlFor={id} className="text-base leading-snug font-normal">
         {label}
       </Label>
       <Switch id={id} checked={checked} onCheckedChange={onChange} />
@@ -64,10 +64,10 @@ export function Settings({ session, state, data }: { session: VaultSession; stat
   )
 
   return (
-    <div className="stagger mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
+    <div className="wrap stagger space-y-5 pb-14">
       <PageHeader title={t("settings")} text={`${state.fileName}, ${t("itemsCount", { count: data.items.length })}`} />
       <TwoStep session={session} state={state} />
-      <div className="stagger grid gap-4 lg:grid-cols-2">
+      <div className="stagger grid gap-5 lg:grid-cols-2">
         {canUseDisk && <Backups session={session} state={state} attempt={attempt} onRestore={setSource} />}
 
         <Panel title={t("transfer")} text={t("transferText")}>
@@ -115,7 +115,7 @@ export function Settings({ session, state, data }: { session: VaultSession; stat
 
         <Panel title={t("security")}>
           <div className="flex items-center justify-between gap-4">
-            <Label htmlFor="autolock" className="leading-snug font-normal">
+            <Label htmlFor="autolock" className="text-base leading-snug font-normal">
               {t("autoLock")}
             </Label>
             <Select value={String(prefs.autoLockMinutes)} onValueChange={(v) => setPrefs({ autoLockMinutes: Number(v) })}>
@@ -158,18 +158,18 @@ export function Settings({ session, state, data }: { session: VaultSession; stat
 
         <Panel title={t("appearance")}>
           <div className="flex items-center justify-between gap-4">
-            <span className="text-sm">{t("language")}</span>
+            <span>{t("language")}</span>
             <LangSwitch />
           </div>
-          {line("theme", t("theme"), !day, (night) => setDay(!night))}
+          {line("theme", t("theme"), night, setNight)}
           {line("motion", t("animations"), motion, setMotion)}
         </Panel>
 
-        <section className="panel flex gap-4 rounded-2xl p-5 sm:p-6">
-          <LockKeyhole className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+        <section className="panel flex gap-5 p-5 sm:p-8">
+          <LockKeyhole className="size-7 shrink-0 text-primary" />
           <div>
-            <h2 className="text-lg">{t("masterPassword")}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("masterText")}</p>
+            <h2 className="text-3xl leading-none">{t("masterPassword")}</h2>
+            <p className="mt-2.5 leading-relaxed text-muted-foreground">{t("masterText")}</p>
           </div>
         </section>
       </div>
@@ -206,7 +206,7 @@ function Backups({ session, state, attempt, onRestore }: {
         </Button>
       ) : (
         <>
-          <div className="space-y-1 rounded-xl bg-muted px-4 py-3 text-sm">
+          <div className="space-y-1 rounded-xl bg-input px-4 py-3">
             <p className="truncate">{t("backupFolder", { name: backup.folder })}</p>
             <p className="text-muted-foreground">{backup.last ? t("backupLast", { date: when(backup.last) }) : t("backupNone")}</p>
             {!backup.ok && (
@@ -230,7 +230,7 @@ function Backups({ session, state, attempt, onRestore }: {
       )}
       {list && (
         <Dialog open onOpenChange={(open) => !open && setList(null)}>
-          <DialogContent className="rounded-2xl bg-card sm:max-w-md">
+          <DialogContent className="rounded-2xl bg-popover sm:max-w-md">
             <DialogHeader>
               <DialogTitle>{t("restoreBackup")}</DialogTitle>
               <DialogDescription>{list.length ? t("backupFolder", { name: backup?.folder ?? "" }) : t("backupsNone")}</DialogDescription>

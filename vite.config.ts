@@ -40,7 +40,7 @@ const preloadPlugin: Plugin = {
     handler: (_, { bundle }) =>
       Object.keys(bundle ?? {}).flatMap((file) => {
         const attrs = { href: `./${file}`, crossorigin: true }
-        if (/(m-plus-rounded-1c-latin-500|dela-gothic-one-latin-400).*woff2$/.test(file)) return [{ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", ...attrs }, injectTo: "head" as const }]
+        if (/(onest-latin-wght|fira-sans-extra-condensed-latin-700)-normal.*woff2$/.test(file)) return [{ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", ...attrs }, injectTo: "head" as const }]
         if (/library-screen.*js$/.test(file)) return [{ tag: "link", attrs: { rel: "modulepreload", ...attrs }, injectTo: "head" as const }]
         return []
       }),

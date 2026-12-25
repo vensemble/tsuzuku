@@ -61,7 +61,7 @@ export function ExportDialog({ session, data, onClose }: { session: VaultSession
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-2xl bg-card sm:max-w-lg" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-2xl bg-popover sm:max-w-lg" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>{t("exportTitle")}</DialogTitle>
           <DialogDescription className="leading-relaxed">{t("exportIntro")}</DialogDescription>
