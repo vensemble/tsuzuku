@@ -76,13 +76,14 @@ It works like a list on a website, without the account. Everything you add is en
 ### Details without typing
 
 - **Search AniList** and add a title with everything filled in, or write one in by hand
+- **Ukrainian names**: with the Ukrainian interface, about 3,500 popular titles are shown under their Ukrainian names, and you can search for them in Ukrainian
 - **Discover** what is trending, most popular and highest rated
 - **Import a public AniList profile** by its user name, anime and manga together
 - **Update from AniList** refreshes the details and leaves your progress, score and notes alone
 
 ### See your taste
 
-- **Overview** that offers the next episode of what you touched last
+- **Overview** with the titles in progress taking turns on their own artwork, plus the ten highest rated of all time
 - **Stats**: episodes and chapters, statuses, favorite genres and how you score
 
 ### Private and hard to lose
@@ -97,7 +98,7 @@ It works like a list on a website, without the account. Everything you add is en
 
 - **English and Ukrainian** interface
 - **Dark and light themes**, with layouts for phone, tablet and desktop
-- **Gentle motion** that follows your system's reduced motion setting and has its own switch
+- **Gentle motion**: covers fly to their page, sections rise as you scroll, petals fall when you finish a title. It follows your system's reduced motion setting and has its own switch
 
 ## Screenshots
 
@@ -184,7 +185,7 @@ Tsuzuku has no server, but details and pictures have to come from somewhere. Onc
 | AniList gets | AniList never gets |
 | --- | --- |
 | Your IP address | Your library file or master password |
-| What you type into the title search | Statuses, progress, scores, notes and tags |
+| What you type into the title search. For a Ukrainian name from the built-in list, only the ids it matches | Statuses, progress, scores, notes and tags |
 | Which titles you refresh, and the profile name you import | Titles you write in by hand |
 | Which covers and banners load, so it could guess what is on your list | |
 
@@ -306,7 +307,7 @@ For developers:
 
 **Create a library.** Choose **Create a library**, set a master password and pick where to save the file. Write the password down and keep it somewhere safe.
 
-**Add a title.** Press **Add anime** or **Add manga**, type a few letters and pick a result. Choose its status and press **Add**. If AniList doesn't have it, use **Add by hand**.
+**Add a title.** Press **Add anime** or **Add manga**, type a few letters and pick a result. Choose its status and press **Add**. If AniList doesn't have it, use **Add by hand**. Names in Ukrainian work too, in either interface language.
 
 **Keep count.** Press **+** on a cover, **Next episode** on the title's page, or the number of the last episode you finished. The grid is shown for titles of up to 100 parts. The last episode moves the title to *Completed*.
 
@@ -362,13 +363,17 @@ Shortened: every item also carries its details, such as the description, cover a
 tsuzuku/
 ├── docs/                 Banner and screenshots
 ├── public/               Logo and GitHub Pages marker
-├── scripts/deploy.mjs    Publishes dist/ to the gh-pages branch
+├── scripts/
+│   ├── deploy.mjs        Publishes dist/ to the gh-pages branch
+│   └── titles.mjs        Rebuilds the list of Ukrainian names
 ├── src/
 │   ├── components/       Screens and dialogs
 │   │   └── ui/           shadcn/ui building blocks
+│   ├── data/             Ukrainian names by AniList id
 │   ├── hooks/            Auto-lock, list windowing, async actions
 │   ├── lib/              Everything that isn't interface
 │   │   ├── anilist.ts    Requests to AniList and checks of its answers
+│   │   ├── titles.ts     Ukrainian names: lookup and search
 │   │   ├── vault.ts      Data model, strict parser, history
 │   │   ├── crypto.ts     Library file format and encryption
 │   │   ├── kdf.ts        Argon2id, run in kdf.worker.ts
@@ -397,8 +402,8 @@ Only the covers on screen are drawn. A library with 3,000 titles measured:
 
 | Action | Time |
 | --- | --- |
-| Open the full shelf | 21 ms |
-| Search | 33 ms |
+| Open the full shelf | 28 ms |
+| Search | 18 ms |
 | Unlock | 1.3 s |
 
 <sub>One run of a local production build in headless Chromium on a Windows 11 PC. Your numbers will differ. Unlocking is slow on purpose.</sub>
@@ -463,6 +468,14 @@ Copy the `.tsuzuku` file, open Tsuzuku there and choose **Open an existing one**
 </details>
 
 <details>
+<summary><b>Why is a title still in English?</b></summary>
+<br>
+
+The Ukrainian list covers the most popular titles, not all of them. The others keep their original name, and you can type your own in **Edit**. Descriptions come from AniList in English.
+
+</details>
+
+<details>
 <summary><b>What if AniList is unavailable?</b></summary>
 <br>
 
@@ -503,7 +516,7 @@ For a pull request:
 
 Tsuzuku is open source under the [MIT License](LICENSE) and comes without any warranty. Bundled libraries and fonts keep their own licenses.
 
-Title data and pictures are provided by [AniList](https://anilist.co) and belong to their owners. Tsuzuku is an independent project and isn't affiliated with AniList.
+Title data and pictures are provided by [AniList](https://anilist.co) and belong to their owners. Ukrainian names come from [Hikka](https://hikka.io), the Ukrainian anime encyclopedia. They are collected in advance, so the app itself never contacts Hikka, and they aren't covered by the MIT License. Tsuzuku is an independent project and isn't affiliated with either.
 
 <br>
 

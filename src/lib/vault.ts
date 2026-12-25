@@ -1,5 +1,6 @@
 import { BadFileError } from "./crypto"
 import { t, type Key } from "./i18n"
+import { matchesName } from "./titles"
 
 export const TYPES = ["anime", "manga"] as const
 export type ItemType = (typeof TYPES)[number]
@@ -41,6 +42,8 @@ export interface Item extends Tracked, Details {
   id: string
   type: ItemType
   favorite: boolean
+  /** The title was changed by hand, so no translated name replaces it. */
+  renamed: boolean
   tags: string[]
   createdAt: number
   updatedAt: number
@@ -58,7 +61,7 @@ const HOUR = 3600 * 1000
 /** Saves the old values of every changed field, so nothing that was overwritten is lost. */
 export function recordChange(before: Item, after: Item, now = Date.now()): Item {
   const changed = TRACKED.filter((f) => before[f] !== after[f])
-  const next = { ...after, updatedAt: now }
+  const next = { ...after, updatedAt: now, renamed: after.renamed || before.title !== after.title }
   if (!changed.length) return next
   const last = before.history[0]
   // Clicking +1 through an evening is one entry, not twelve.
@@ -122,7 +125,7 @@ export function newItem(type: ItemType, patch: Partial<Item> = {}): Item {
   return {
     id: crypto.randomUUID(), type, title: "", altTitle: "", status: "planned", progress: 0, total: 0, score: 0, notes: "",
     synopsis: "", cover: "", banner: "", genres: [], format: "", year: 0, rating: 0, sourceId: 0,
-    favorite: false, tags: [], createdAt: now, updatedAt: now, history: [], ...patch,
+    favorite: false, renamed: false, tags: [], createdAt: now, updatedAt: now, history: [], ...patch,
   }
 }
 
@@ -189,6 +192,7 @@ export function parseVault(value: unknown): VaultData {
 
   const item = (raw: unknown): Item => {
     if (!isObject(raw) || !TYPES.includes(raw.type as ItemType)) throw bad()
+    const past = history(raw.history)
     return {
       id: id(raw.id),
       type: raw.type as ItemType,
@@ -208,10 +212,11 @@ export function parseVault(value: unknown): VaultData {
       rating: count(raw.rating, 100),
       sourceId: count(raw.sourceId, Number.MAX_SAFE_INTEGER),
       favorite: raw.favorite === true,
+      renamed: raw.renamed === true || past.some((h) => h.was.title !== undefined),
       tags: Array.isArray(raw.tags) ? [...new Set(raw.tags as string[])].filter((x) => known.has(x)) : [],
       createdAt: time(raw.createdAt),
       updatedAt: time(raw.updatedAt),
-      history: history(raw.history),
+      history: past,
     }
   }
   const items = value.items.map(item)
@@ -258,7 +263,7 @@ export function matches(item: Item, query: string, tags: Tag[]): boolean {
   const q = query.trim().toLowerCase()
   if (!q) return true
   const fields = [item.title, item.altTitle, item.notes, ...item.genres, ...item.genres.map(genreLabel), ...tags.filter((tag) => item.tags.includes(tag.id)).map((tag) => tag.name)]
-  return fields.some((f) => f.toLowerCase().includes(q))
+  return fields.some((f) => f.toLowerCase().includes(q)) || matchesName(item, q)
 }
 
 export function stats(items: Item[]) {

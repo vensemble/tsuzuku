@@ -1,4 +1,5 @@
 import { t } from "./i18n"
+import { findByName, isCyrillic, loadTitles } from "./titles"
 import { imageUrl, MAX_COUNT, newItem, type Details, type Item, type ItemType, type Status } from "./vault"
 
 /**
@@ -98,6 +99,20 @@ function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
 export const searchTitles = (type: ItemType, search: string, signal: AbortSignal) => {
   const key = `${type}:${search.toLowerCase()}`
   const query = `query($type:MediaType,$search:String){Page(perPage:20){media(type:$type,search:$search,sort:SEARCH_MATCH,isAdult:false){${MEDIA}}}}`
+  // AniList doesn't know Ukrainian names. They are looked up here, and AniList is only asked for the ids found.
+  if (isCyrillic(search)) {
+    const byName = async () => {
+      await loadTitles()
+      const ids = findByName(type, search)
+      if (!ids.length) return []
+      const found = list((await ask(`query($type:MediaType,$ids:[Int]){Page(perPage:20){media(type:$type,id_in:$ids,isAdult:false){${MEDIA}}}}`, { type: kind(type), ids }, signal)).Page)
+      return found.sort((a, b) => ids.indexOf(a.sourceId) - ids.indexOf(b.sourceId))
+    }
+    return remember(key, async () => {
+      const named = await byName()
+      return named.length ? named : list((await ask(query, { type: kind(type), search }, signal)).Page)
+    })
+  }
   return remember(key, async () => list((await ask(query, { type: kind(type), search }, signal)).Page))
 }
 

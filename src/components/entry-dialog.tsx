@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { t } from "@/lib/i18n"
+import { titleOf } from "@/lib/titles"
 import { cn } from "@/lib/utils"
 import { formatLabel, MAX_COUNT, withProgress, withStatus, type Item, type Tag } from "@/lib/vault"
 
@@ -47,14 +48,14 @@ export function EntryDialog({ item, isNew, tags, onSave, onClose }: {
       <DialogContent className="max-h-[94dvh] overflow-y-auto rounded-2xl bg-popover sm:max-w-lg" onInteractOutside={(e) => draft !== item && e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>{t(isNew ? "addTitle" : "editTitle")}</DialogTitle>
-          <DialogDescription className="sr-only">{draft.title || t(draft.type)}</DialogDescription>
+          <DialogDescription className="sr-only">{titleOf(draft) || t(draft.type)}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="stagger space-y-5">
           {!byHand && (
             <div className="flex gap-4">
-              <Cover src={draft.cover} title={draft.title} className="w-24 shrink-0 self-start rounded-xl" />
+              <Cover src={draft.cover} title={titleOf(draft)} className="w-24 shrink-0 self-start rounded-xl" />
               <div className="min-w-0">
-                <p className="font-display text-3xl leading-[0.95] font-bold">{draft.title}</p>
+                <p className="font-display text-3xl leading-[0.95] font-bold">{titleOf(draft)}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{[formatLabel(draft), draft.year || null].filter(Boolean).join(" \u00b7 ")}</p>
                 <p className="mt-2 line-clamp-4 text-sm leading-relaxed">{draft.synopsis}</p>
               </div>
@@ -63,7 +64,7 @@ export function EntryDialog({ item, isNew, tags, onSave, onClose }: {
           {(byHand || !isNew) && (
             <div className="space-y-2">
               <Label htmlFor="f-title">{t("title")}</Label>
-              <Input id="f-title" required autoFocus={byHand} maxLength={300} autoComplete="off" value={draft.title} onChange={(e) => set({ title: e.target.value })} />
+              <Input id="f-title" required autoFocus={byHand} maxLength={300} autoComplete="off" value={titleOf(draft)} onChange={(e) => set({ title: e.target.value, renamed: true })} />
             </div>
           )}
           <StatusPicker type={draft.type} value={draft.status} onChange={(status) => setDraft((d) => withStatus(d, status))} />

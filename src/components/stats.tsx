@@ -1,13 +1,16 @@
 import { BarChart3 } from "lucide-react"
 import { useMemo } from "react"
 import { CountUp } from "@/components/count-up"
+import { Glow } from "@/components/cover"
 import { PageHeader } from "@/components/page-header"
 import { STATUS_ICONS, statusColor } from "@/components/status"
 import { getLang, t } from "@/lib/i18n"
-import { genreLabel, stats, STATUSES, statusLabel, TYPES, type VaultData } from "@/lib/vault"
+import { genreLabel, stats, STATUSES, statusLabel, TYPES, type Item, type VaultData } from "@/lib/vault"
 
 export function Stats({ data }: { data: VaultData }) {
   const s = useMemo(() => stats(data.items), [data.items])
+  // The page takes its colour from the title you rate highest.
+  const favorite = useMemo(() => data.items.reduce<Item | null>((a, b) => (b.cover && (!a || b.score > a.score) ? b : a), null)?.cover ?? "", [data.items])
   const topGenre = s.genres[0]?.[1] ?? 1
   const topScore = Math.max(1, ...s.scores)
   const tiles = [
@@ -16,7 +19,8 @@ export function Stats({ data }: { data: VaultData }) {
     ["statChapters", s.chapters],
   ] as const
   return (
-    <div className="wrap page space-y-8 pb-14">
+    <div className="wrap page relative isolate space-y-8 pb-14">
+      <Glow src={favorite} className="top-0" />
       <PageHeader title={t("stats")} text={t("statsText")} />
       {!data.items.length ? (
         <p className="rise panel p-10 text-center text-lg leading-relaxed text-muted-foreground">
@@ -37,7 +41,7 @@ export function Stats({ data }: { data: VaultData }) {
             </div>
           </dl>
 
-          <section className="panel p-5 sm:p-8">
+          <section className="reveal panel p-5 sm:p-8">
             <h2 className="text-3xl leading-none">{t("byStatus")}</h2>
             <div className="mt-5 grid gap-8 md:grid-cols-2">
               {TYPES.map((type) => {
@@ -48,7 +52,7 @@ export function Stats({ data }: { data: VaultData }) {
                     <h3 className="mb-3 flex justify-between font-sans text-lg font-bold">
                       {t(type)} <span className="tabular-nums">{total}</span>
                     </h3>
-                    <div aria-hidden="true" className="flex h-6 gap-0.5 overflow-hidden rounded-md">
+                    <div aria-hidden="true" className="grow-x flex h-6 gap-0.5 overflow-hidden rounded-md">
                       {!total && <span className="flex-1 bg-muted" />}
                       {STATUSES.map((status, i) => counts[i] > 0 && <span key={status} title={`${t(statusLabel(type, status))}: ${counts[i]}`} style={{ flex: counts[i], background: statusColor(status) }} />)}
                     </div>
@@ -70,8 +74,8 @@ export function Stats({ data }: { data: VaultData }) {
             </div>
           </section>
 
-          <div className="stagger grid gap-6 lg:grid-cols-2">
-            <section className="panel p-5 sm:p-8">
+          <div className="reveal grid gap-6 lg:grid-cols-2">
+            <section className="reveal panel p-5 sm:p-8">
               <h2 className="text-3xl leading-none">{t("genres")}</h2>
               <ul className="mt-6 space-y-3">
                 {s.genres.map(([genre, count]) => (

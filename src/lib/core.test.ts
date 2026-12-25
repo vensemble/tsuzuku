@@ -8,6 +8,7 @@ import { masterProblem, strength } from "./password"
 import { VaultSession } from "./session"
 import * as disk from "./file"
 import { setLang, t } from "./i18n"
+import { findByName, fold, isCyrillic, loadTitles, otherTitles, titleOf } from "./titles"
 import { newTotpSecret, totp, verifyTotp } from "./totp"
 import { countMiss, resetAttempts, secondsToWait } from "./attempts"
 import { fromExport, merge, toExport } from "./transfer"
@@ -251,6 +252,62 @@ describe("AniList", () => {
     expect(init).toMatchObject({ credentials: "omit" })
     expect(Object.keys(JSON.parse(init!.body as string))).toEqual(["query", "variables"])
     expect(JSON.parse(init!.body as string).variables).toEqual({ user: "someone" })
+  })
+})
+
+describe("Ukrainian names", () => {
+  // Attack on Titan, 16498 on AniList.
+  const titan = () => newItem("anime", { title: "Attack on Titan", altTitle: "Shingeki no Kyojin", sourceId: 16498 })
+  const name = "\u0410\u0442\u0430\u043a\u0430 \u0442\u0438\u0442\u0430\u043d\u0456\u0432"
+  beforeEach(loadTitles)
+  afterEach(() => setLang("en"))
+
+  it("finds a title by any part of its name, whatever the spelling", () => {
+    expect(findByName("anime", name)[0]).toBe(16498)
+    expect(findByName("anime", name.toUpperCase().slice(0, 9))).toContain(16498)
+    expect(findByName("anime", name.split(" ").reverse().join("  "))).toContain(16498)
+    expect(findByName("anime", "  ")).toEqual([])
+    expect(findByName("anime", "\u0449\u0449\u0449")).toEqual([])
+    expect(findByName("anime", "\u0430").length).toBeLessThanOrEqual(20)
+    expect(fold("\u041c'\u044f\u0447-\u0407\u0436\u0430\u043a!")).toBe(fold("\u043c\u2019\u044f\u0447 \u0457\u0436\u0430\u043a"))
+    expect(isCyrillic("Titan")).toBe(false)
+  })
+
+  it("shows them only in Ukrainian and keeps the original next to them", () => {
+    expect(titleOf(titan())).toBe("Attack on Titan")
+    setLang("uk")
+    expect(titleOf(titan())).toBe(name)
+    expect(otherTitles(titan())).toBe("Attack on Titan \u00b7 Shingeki no Kyojin")
+    expect(titleOf(newItem("anime", { title: "Home Video" }))).toBe("Home Video")
+    expect(titleOf(newItem("manga", { title: "Other", sourceId: 16498 }))).not.toBe(name)
+  })
+
+  it("never replaces a name typed in by hand", () => {
+    setLang("uk")
+    const mine = recordChange(titan(), { ...titan(), title: "AoT" })
+    expect(titleOf(mine)).toBe("AoT")
+    const [saved] = parseVault(JSON.parse(JSON.stringify({ ...emptyVault(), items: [mine] }))).items
+    expect(titleOf(saved)).toBe("AoT")
+    // Files from before this flag existed still have the change in their history.
+    const { renamed: _, ...old } = mine
+    expect(titleOf(parseVault({ ...emptyVault(), items: [old] }).items[0])).toBe("AoT")
+  })
+
+  it("finds library titles in both languages", () => {
+    for (const q of ["titan", name.toLowerCase(), "kyojin"]) expect(matches(titan(), q, [])).toBe(true)
+    expect(matches(titan(), "\u043d\u0430\u0440\u0443\u0442\u043e", [])).toBe(false)
+  })
+
+  it("lists clean data", async () => {
+    const { default: data } = await import("@/data/titles-uk.json")
+    for (const rows of [data.anime, data.manga]) {
+      expect(rows.length).toBeGreaterThan(500)
+      expect(new Set(rows.map((r) => r[0])).size).toBe(rows.length)
+      for (const [id, name] of rows) {
+        expect(Number.isInteger(id)).toBe(true)
+        expect(name).not.toMatch(/[\u044b\u044d\u0451\u044a]/i)
+      }
+    }
   })
 })
 

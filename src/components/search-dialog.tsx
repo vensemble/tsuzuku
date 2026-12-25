@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input"
 import { searchTitles, type Media } from "@/lib/anilist"
 import { t } from "@/lib/i18n"
+import { titleOf } from "@/lib/titles"
 import { cn } from "@/lib/utils"
 import { formatLabel, genreLabel, TYPES, type ItemType } from "@/lib/vault"
 
@@ -78,7 +79,7 @@ export function SearchDialog({ type: initial, known, onPick, onManual, onClose }
               <button onClick={() => onPick(media)} className="flex w-full gap-4 rounded-lg p-2 text-left transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                 <Cover small src={media.cover} title="" className="w-14 shrink-0 rounded-lg" />
                 <span className="min-w-0 flex-1 self-center">
-                  <span className="line-clamp-2 text-lg leading-snug font-bold">{media.title}</span>
+                  <span className="line-clamp-2 text-lg leading-snug font-bold">{titleOf(media)}</span>
                   <span className="mt-0.5 block truncate text-sm opacity-75">{[formatLabel(media), media.year || null, ...media.genres.slice(0, 2).map(genreLabel)].filter(Boolean).join(" \u00b7 ")}</span>
                   {known.has(`${media.type}${media.sourceId}`) && (
                     <span className="mt-1 flex items-center gap-1 text-xs font-bold text-good">

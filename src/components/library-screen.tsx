@@ -4,11 +4,13 @@ import {
 } from "lucide-react"
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
+import { Glow } from "@/components/cover"
 import { Discover } from "@/components/discover"
 import { EntryDialog } from "@/components/entry-dialog"
 import { Wordmark } from "@/components/logo"
 import { NavPill } from "@/components/nav-pill"
 import { Overview } from "@/components/overview"
+import { Petals } from "@/components/petals"
 import { PosterGrid } from "@/components/poster-grid"
 import { SearchDialog } from "@/components/search-dialog"
 import { Settings } from "@/components/settings"
@@ -30,7 +32,9 @@ import { fetchTitle, type Media } from "@/lib/anilist"
 import { clearClipboardNow } from "@/lib/clipboard"
 import { isAbort } from "@/lib/file"
 import { getLang, t, type Key } from "@/lib/i18n"
+import { morph } from "@/lib/morph"
 import type { SessionState, VaultSession } from "@/lib/session"
+import { titleOf, useTitles } from "@/lib/titles"
 import { cn } from "@/lib/utils"
 import {
   matches, newItem, recordChange, STATUSES, statusLabel, TRASH_DAYS, withProgress, type Item, type ItemType, type Status, type Tag, type VaultData,
@@ -73,7 +77,9 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
   const [searching, setSearching] = useState<ItemType | null>(null)
   const [editing, setEditing] = useState<{ item: Item; isNew: boolean } | null>(null)
   const [tagEdit, setTagEdit] = useState<{ tag: Tag; isNew: boolean } | null>(null)
+  const [burst, setBurst] = useState(0)
   const search = useRef<HTMLInputElement>(null)
+  const show = useCallback((id: string) => morph(id, () => setSelected(id)), [])
 
   const lock = useCallback(() => {
     void clearClipboardNow()
@@ -99,13 +105,14 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
   const inTrash = view === "trash"
   const source = inTrash ? data.trash : data.items
   const lang = getLang()
+  const names = useTitles()
   const inList = useMemo(() => (PAGES.has(view) ? [] : source.filter((i) => inView(i, view))), [source, view])
   const sorted = useMemo(() => {
     const { compare } = new Intl.Collator(lang, { numeric: true })
-    return [...inList].sort((a, b) => (sort === "title" ? 0 : b[sort] - a[sort]) || compare(a.title, b.title))
-  }, [inList, lang, sort])
+    return [...inList].sort((a, b) => (sort === "title" ? 0 : b[sort] - a[sort]) || compare(titleOf(a), titleOf(b)))
+  }, [inList, lang, names, sort])
   const typed = useDeferredValue(query)
-  const items = useMemo(() => sorted.filter((i) => (status === "all" || i.status === status) && matches(i, typed, data.tags)), [sorted, status, typed, data.tags])
+  const items = useMemo(() => sorted.filter((i) => (status === "all" || i.status === status) && matches(i, typed, data.tags)), [sorted, status, typed, data.tags, names])
   const statusCounts = useMemo(() => new Map(STATUSES.map((s) => [s, inList.filter((i) => i.status === s).length])), [inList])
   const known = useMemo(() => new Set(data.items.filter((i) => i.sourceId).map((i) => `${i.type}${i.sourceId}`)), [data.items])
   const current = selected ? source.find((i) => i.id === selected) : undefined
@@ -127,7 +134,10 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
       if (!item) return
       const next = recordChange(item, withProgress(item, item.progress + by))
       put(next)
-      if (next.status === "completed" && item.status !== "completed") toast.success(t("finished", { title: item.title }))
+      if (next.status === "completed" && item.status !== "completed") {
+        toast.success(t("finished", { title: titleOf(item) }))
+        setBurst((n) => n + 1)
+      }
     },
     [put, session],
   )
@@ -185,8 +195,8 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
         if (overArt && (e.target as HTMLElement).tagName === "MAIN") header.current!.dataset.solid = String((e.target as HTMLElement).scrollTop > 40)
       }}
     >
-      <header ref={header} data-theme="night" className="group/header absolute inset-x-0 top-0 z-30 text-foreground">
-        <div aria-hidden="true" className="absolute inset-0 bg-background opacity-0 shadow-lg shadow-black/20 transition-opacity duration-300 group-data-[solid=true]/header:opacity-100" />
+      <header ref={header} data-theme="night" className="site-header group/header absolute inset-x-0 top-0 z-30 text-foreground">
+        <div aria-hidden="true" className="absolute inset-0 bg-background/97 opacity-0 shadow-lg shadow-black/20 transition-opacity duration-300 group-data-[solid=true]/header:opacity-100" />
         <div className="wrap relative flex h-16 items-center gap-5 xl:gap-8">
           <button onClick={() => open("home")} aria-label="Tsuzuku" className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Wordmark />
@@ -231,7 +241,7 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
             <TitlePage
               item={current}
               tags={data.tags}
-              onBack={() => setSelected(null)}
+              onBack={() => morph(current.id, () => setSelected(null))}
               onEdit={() => setEditing({ item: current, isNew: false })}
               onChange={(next) => put(recordChange(current, next))}
               onProgress={(by) => step(current.id, by)}
@@ -250,13 +260,14 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
           </main>
         ) : PAGES.has(view) ? (
           <main key={view} className={cn("flex-1 overflow-y-auto", !overArt && "mt-16")}>
-            {view === "home" && <Overview data={data} known={known} onPick={pick} onOpen={setSelected} onView={open} onAdd={() => setSearching("anime")} onPlus={plus} onNewTag={newTag} />}
+            {view === "home" && <Overview data={data} known={known} onPick={pick} onOpen={show} onView={open} onAdd={() => setSearching("anime")} onPlus={plus} onNewTag={newTag} />}
             {view === "discover" && <Discover known={known} onPick={pick} />}
             {view === "stats" && <Stats data={data} />}
             {view === "settings" && <Settings session={session} state={state} data={data} />}
           </main>
         ) : (
-          <main className="mt-16 flex min-h-0 flex-1 flex-col">
+          <main className="relative isolate flex min-h-0 flex-1 flex-col pt-16">
+            <Glow src={items[0]?.cover ?? ""} className="top-0" />
             <div key={view} className="page wrap flex flex-wrap items-end gap-x-3 gap-y-4 pt-6 lg:pt-10">
               <h1 className="mr-auto min-w-0 truncate pb-0.5 text-5xl leading-[0.95] sm:text-6xl">{viewName}</h1>
               {viewTag && (
@@ -353,7 +364,7 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
                 )}
               </div>
             )}
-            <PosterGrid items={items} fresh={`${view} ${status} ${sort} ${typed}`} onOpen={setSelected} onPlus={inTrash ? undefined : plus}>
+            <PosterGrid items={items} fresh={`${view} ${status} ${sort} ${typed}`} onOpen={show} onPlus={inTrash ? undefined : plus}>
               <div className="rise py-10">
                 <p className="max-w-lg font-display text-4xl leading-none font-bold text-muted-foreground">{query || (status !== "all" && inList.length) ? t("nothingFound") : t(EMPTY[view] ?? "emptyTag")}</p>
                 {!query && !inTrash && view !== "favorite" && (
@@ -367,7 +378,7 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
         )}
       </div>
 
-      <nav aria-label="Main" className="relative flex border-t bg-card px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] lg:hidden">
+      <nav aria-label="Main" className="site-tabs relative flex border-t bg-card px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] lg:hidden">
         {TABS.map((id) => {
           const { icon: Icon, label } = NAV.find((n) => n.id === id)!
           const active = view === id
@@ -380,6 +391,7 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
         })}
       </nav>
 
+      <Petals burst={burst} />
       {searching && (
         <SearchDialog
           type={searching}
@@ -402,7 +414,7 @@ export default function LibraryScreen({ session, state, data }: { session: Vault
             put(editing.isNew ? item : recordChange(editing.item, item))
             setEditing(null)
             if (!editing.isNew) return
-            toast.success(t("added", { title: item.title }))
+            toast.success(t("added", { title: titleOf(item) }))
             // Discover is for browsing: stay there. Elsewhere the new title opens.
             if (view === "discover") return
             if (!PAGES.has(view) && !inView(item, view)) setView(item.type)

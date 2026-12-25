@@ -1,7 +1,7 @@
 import { ArrowLeft, ExternalLink, Heart, Minus, Pencil, Plus, RefreshCw, RotateCcw, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { Busy } from "@/components/busy"
-import { Backdrop, Cover } from "@/components/cover"
+import { Backdrop, Cover, Glow } from "@/components/cover"
 import { Facts } from "@/components/discover"
 import { ScorePicker } from "@/components/entry-dialog"
 import { ItemHistory } from "@/components/item-history"
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { getLang, t, type Key } from "@/lib/i18n"
+import { otherTitles, titleOf } from "@/lib/titles"
 import { cn } from "@/lib/utils"
 import { formatLabel, genreLabel, sourceUrl, withStatus, type Change, type Item, type Tag } from "@/lib/vault"
 
@@ -42,10 +43,12 @@ export function TitlePage({ item, tags, onBack, onEdit, onChange, onProgress, on
     ["format", formatLabel(item)],
     ["year", item.year],
     ["genreList", item.genres.map(genreLabel).join(", ")],
-    ["sortCreated", date(item.createdAt)],
-    ["sortUpdated", date(item.updatedAt)],
+    ["addedOn", date(item.createdAt)],
+    ["changedOn", date(item.updatedAt)],
   ] satisfies [Key, string | number][]).filter(([, value]) => value)
   const isAnime = item.type === "anime"
+  const name = titleOf(item)
+  const other = otherTitles(item)
   const step = t(isAnime ? "nextEpisode" : "nextChapter")
   return (
     <article className="page pb-14">
@@ -56,12 +59,10 @@ export function TitlePage({ item, tags, onBack, onEdit, onChange, onProgress, on
             <ArrowLeft className="size-4.5" /> {t("back")}
           </button>
           <div className="flex flex-col gap-7 sm:flex-row sm:items-end lg:gap-12">
-            <div className="rise w-44 shrink-0 overflow-hidden rounded-2xl shadow-2xl shadow-black/60 sm:w-56 lg:w-68">
-              <Cover src={item.cover} title={item.title} />
-            </div>
+            <Cover morphId={item.id} src={item.cover} title={name} className="w-44 shrink-0 rounded-2xl shadow-2xl shadow-black/60 sm:w-56 lg:w-68" />
             <div className="stagger min-w-0 flex-1">
-              <h1 className="text-5xl leading-[0.9] text-balance break-words sm:text-6xl lg:text-7xl">{item.title}</h1>
-              {item.altTitle && <p className="mt-3 text-foreground/75">{item.altTitle}</p>}
+              <h1 className="text-5xl leading-[0.9] text-balance break-words sm:text-6xl lg:text-7xl">{name}</h1>
+              {other && <p className="mt-3 text-foreground/75">{other}</p>}
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-lg">
                 <StatusBadge item={item} />
                 <Facts media={item} short />
@@ -98,7 +99,7 @@ export function TitlePage({ item, tags, onBack, onEdit, onChange, onProgress, on
                     </AlertDialogTrigger>
                     <AlertDialogContent className="rounded-2xl bg-popover">
                       <AlertDialogHeader>
-                        <AlertDialogTitle>{t("deleteTitle", { title: item.title })}</AlertDialogTitle>
+                        <AlertDialogTitle>{t("deleteTitle", { title: name })}</AlertDialogTitle>
                         <AlertDialogDescription>{t("deleteForeverText")}</AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
@@ -152,7 +153,8 @@ export function TitlePage({ item, tags, onBack, onEdit, onChange, onProgress, on
         </div>
       </header>
 
-      <div className="wrap mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_22rem]">
+      <div className="wrap relative isolate grid items-start gap-x-14 gap-y-10 pt-10 lg:grid-cols-[1fr_22rem]">
+        <Glow src={item.cover} className="top-0" />
         <div className="stagger min-w-0 space-y-10">
           <section>
             <SectionTitle>{t("synopsis")}</SectionTitle>
@@ -215,15 +217,16 @@ function Parts({ item, onProgress }: { item: Item; onProgress: (by: number) => v
     <section>
       <SectionTitle>{t(isAnime ? "episodes" : "chapters")}</SectionTitle>
       <p className="-mt-2 mb-4 text-muted-foreground">{t("tapEpisode")}</p>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2">
+      <div className="cells grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2">
         {Array.from({ length: item.total }, (_, i) => i + 1).map((n) => (
           <button
             key={n}
+            style={{ transitionDelay: n > item.progress ? "0ms" : `${Math.min(n, 30) * 8}ms` }}
             aria-label={t(isAnime ? "episodeN" : "chapterN", { n })}
             aria-pressed={n <= item.progress}
             onClick={() => onProgress((n === item.progress ? n - 1 : n) - item.progress)}
             className={cn(
-              "h-11 rounded-lg font-semibold tabular-nums transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "h-11 rounded-lg font-semibold tabular-nums transition-[background-color,color,scale] duration-200 outline-none active:scale-92 focus-visible:ring-2 focus-visible:ring-ring",
               n <= item.progress ? "bg-primary text-primary-foreground hover:bg-primary/85" : "bg-card text-muted-foreground hover:bg-foreground/15 hover:text-foreground",
             )}
           >

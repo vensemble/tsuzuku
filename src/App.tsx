@@ -4,6 +4,7 @@ import { ErrorBoundary } from "@/components/error-boundary"
 import { LockScreen } from "@/components/lock-screen"
 import { SecurityCheck } from "@/components/security-check"
 import { useLang } from "@/lib/i18n"
+import { loadTitles, useTitles } from "@/lib/titles"
 import { useNight } from "@/lib/motion"
 import { VaultSession } from "@/lib/session"
 
@@ -13,7 +14,11 @@ const LibraryScreen = lazy(loadLibrary)
 
 export default function App() {
   const night = useNight()
-  useLang() // Re-render everything when the language changes.
+  const lang = useLang() // Re-render everything when the language changes.
+  useTitles()
+  useEffect(() => {
+    if (lang === "uk") void loadTitles()
+  }, [lang])
   const [session] = useState(() => new VaultSession())
   const [checked, setChecked] = useState(false)
   const state = useSyncExternalStore(session.subscribe, session.getState)

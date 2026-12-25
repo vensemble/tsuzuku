@@ -5,10 +5,11 @@ import { STATUS_ICONS, statusColor } from "@/components/status"
 import { Button } from "@/components/ui/button"
 import { useWindow } from "@/hooks/use-window"
 import { t } from "@/lib/i18n"
+import { titleOf } from "@/lib/titles"
 import { cn } from "@/lib/utils"
 import { progressText, statusLabel, type Item } from "@/lib/vault"
 
-export const Poster = memo(function Poster({ item, onOpen, onPlus }: { item: Item; onOpen: (id: string) => void; onPlus?: (item: Item) => void }) {
+export const Poster = memo(function Poster({ item, name, onOpen, onPlus }: { item: Item; name: string; onOpen: (id: string) => void; onPlus?: (item: Item) => void }) {
   const Icon = STATUS_ICONS[item.status]
   const status = t(statusLabel(item.type, item.status))
   const part = item.total ? item.progress / item.total : 0
@@ -16,7 +17,8 @@ export const Poster = memo(function Poster({ item, onOpen, onPlus }: { item: Ite
     <article className="group relative">
       <button onClick={() => onOpen(item.id)} className="block w-full rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background">
         <span className="relative block overflow-hidden rounded-xl">
-          <Cover src={item.cover} title={item.title} imgClass="group-hover:scale-105" />
+          <Cover morphId={item.id} src={item.cover} title={name} imgClass="group-hover:scale-105" />
+          <span aria-hidden="true" className="sheen" />
           {item.score > 0 && (
             <span className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 font-semibold text-white" aria-label={`${t("myScore")}: ${item.score}`}>
               <Star className="size-3.5 fill-[#ffc24d] text-[#ffc24d]" /> {item.score}
@@ -26,7 +28,7 @@ export const Poster = memo(function Poster({ item, onOpen, onPlus }: { item: Ite
             <span className="block h-full origin-left transition-transform duration-600 ease-out" style={{ background: statusColor(item.status), transform: `scaleX(${part})` }} />
           </span>
         </span>
-        <span className="mt-3 line-clamp-2 h-11 leading-[1.375rem] font-bold break-words transition-colors group-hover:text-primary">{item.title}</span>
+        <span className="mt-3 line-clamp-2 h-11 leading-[1.375rem] font-bold break-words transition-colors group-hover:text-primary">{name}</span>
         <span className="mt-1 flex h-5 items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
           <Icon className="size-4 shrink-0" style={{ color: statusColor(item.status) }} aria-label={status} />
           <span className="flex-1">{progressText(item)}</span>
@@ -34,7 +36,7 @@ export const Poster = memo(function Poster({ item, onOpen, onPlus }: { item: Ite
         </span>
       </button>
       {onPlus && item.status === "watching" && (
-        <Button size="icon" className="absolute top-2 right-2 size-9 shadow-lg shadow-black/40" aria-label={t("plusOne", { title: item.title })} title={t(item.type === "anime" ? "nextEpisode" : "nextChapter")} onClick={() => onPlus(item)}>
+        <Button size="icon" className="absolute top-2 right-2 size-9 shadow-lg shadow-black/40" aria-label={t("plusOne", { title: name })} title={t(item.type === "anime" ? "nextEpisode" : "nextChapter")} onClick={() => onPlus(item)}>
           <Plus className="size-5" />
         </Button>
       )}
@@ -86,7 +88,7 @@ export function PosterGrid({ items, fresh, onOpen, onPlus, children }: {
         >
           {items.slice(rows.first * columns, rows.last * columns).map((item) => (
             <li key={item.id}>
-              <Poster item={item} onOpen={onOpen} onPlus={onPlus} />
+              <Poster item={item} name={titleOf(item)} onOpen={onOpen} onPlus={onPlus} />
             </li>
           ))}
         </ul>

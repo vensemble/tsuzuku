@@ -112,7 +112,7 @@ export function merge(current: VaultData, incoming: VaultData) {
       else if (twin) {
         // Another list knows this title too: take its progress, keep what only this library has.
         const { id, createdAt, history, favorite, tags: own } = mine
-        items.set(id, recordChange(mine, { ...item, id, createdAt, history, favorite: favorite || item.favorite, title: mine.title, notes: item.notes || mine.notes, tags: [...new Set([...own, ...item.tags])] }, item.updatedAt))
+        items.set(id, recordChange(mine, { ...item, id, createdAt, history, favorite: favorite || item.favorite, title: mine.title, renamed: mine.renamed, notes: item.notes || mine.notes, tags: [...new Set([...own, ...item.tags])] }, item.updatedAt))
         updated++
       } else {
         items.set(item.id, tracked(mine) === tracked(item) ? item : recordChange(mine, item, item.updatedAt))

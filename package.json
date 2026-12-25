@@ -1,7 +1,7 @@
 {
   "name": "tsuzuku",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && node scripts/deploy.mjs"
+    "deploy": "npm run build && node scripts/deploy.mjs",
+    "titles": "node scripts/titles.mjs"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.2",
