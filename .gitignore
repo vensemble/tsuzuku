@@ -1,0 +1,5 @@
+node_modules
+dist
+*.tsuzuku
+*.log
+.DS_Store
